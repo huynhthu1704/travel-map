@@ -59,5 +59,5 @@ shared building blocks and no visual check. The shared kit and the automatic che
 - REQ-075 — Generate a design in a Claude session, route B (#159)
 - REQ-076 — Generate a design from the portal, route A (#160)
 
-Numbers assume the portal's 8 Guides requirements become REQ-064…REQ-071 (spec repair, still to be agreed).
+The portal's Guides requirements became REQ-064…REQ-070 in the spec repair (ADR-024); REQ-071 is unused.
 New library `@anthropic-ai/sdk` for the route A generator approved by Christine in chat (2026-12-03).

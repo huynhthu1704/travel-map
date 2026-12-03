@@ -69,6 +69,11 @@ _Generated from `spec.json`. REQ-101 and up are the baseline (features built bef
 | REQ-068 | Admin sees how many Guide suggestions are added to checklists | F-001 | Must | Approved | TC-128 |
 | REQ-069 | Admin count by Guide without personal data | F-001 | Should | Approved | TC-129 |
 | REQ-070 | Make 'Add to checklist' visible on every Guide suggestion | F-001 | Could | Approved | TC-130 |
+| REQ-072 | Shared design instructions and kit, one source for the portal and Claude sessions | — | Must | In build | TC-131 |
+| REQ-073 | Automatic design check with screenshots | — | Must | Approved | TC-132 |
+| REQ-074 | Designs no longer need Figma for new requirements | — | Must | Approved | TC-133 |
+| REQ-075 | Generate a design in a Claude session (route B) | — | Must | Approved | TC-134 |
+| REQ-076 | Generate a design from the portal (route A) | — | Should | Approved | TC-135 |
 | REQ-101 | Sign in with Google | — | Must | Done | TC-101 |
 | REQ-102 | Consent, privacy policy and terms | — | Must | Done | TC-101 |
 | REQ-103 | Download my data and delete my account | — | Must | Done | TC-101 |
@@ -764,6 +769,66 @@ Design: [compass/design/F-001.md](../compass/design/F-001.md)
 
 - Given I open a Guide that has suggestions · When the page loads · Then each suggestion shows an 'Add to checklist' action without opening any menu
 - Given I use only a keyboard or a screen reader · When I move through a suggestion · Then the action can be reached and activated by keyboard and has an accessible name that includes the suggestion text (REQ-025 baseline)
+
+## REQ-072 — Shared design instructions and kit, one source for the portal and Claude sessions
+
+As the Product Owner, I want every design to be generated from the same instructions, brand tokens and building blocks in the repo, so that a design looks and behaves the same whether the portal or a Claude session made it.
+
+Intent: [compass/intent/2026-12-03-designs-without-figma.md](../compass/intent/2026-12-03-designs-without-figma.md)
+
+Design: none: process change, no app screens
+
+- Given an approved requirement with screens · When a design is generated in the portal or in a Claude session · Then both read the same instructions file, the shared kit and src/styles/tokens.css from the repo at the same commit
+- Given a generated design · When it is saved · Then it follows one output format: a folder per feature with one 360 px HTML file per screen and a design file listing each screen with its REQ ids, recording which route (portal or session) and which model made it
+- Given the shared kit · When a screen needs a button, chip, card, bottom sheet, message or list row · Then it uses the kit's building block, built only on the brand tokens
+
+## REQ-073 — Automatic design check with screenshots
+
+As the Product Owner, I want one automatic check on every design, whichever way it was made, so that I only review designs that follow the rules and I can see every screen.
+
+Intent: [compass/intent/2026-12-03-designs-without-figma.md](../compass/intent/2026-12-03-designs-without-figma.md)
+
+Design: none: process change, no app screens
+
+- Given a design in a pull request · When CI runs · Then it fails if a requirement of the design has no screen, if a screen uses colours, fonts or spacing outside the brand tokens and the kit, if a text has no VI or no EN version, or if a button or field has no accessible name
+- Given a design file · When CI runs · Then it fails if a screen does not list the states it shows (empty, error, success where they apply)
+- Given a design that passes · When CI finishes · Then a 360 px screenshot of every screen is kept with the run for review
+
+## REQ-074 — Designs no longer need Figma for new requirements
+
+As the Product Owner, I want check-spec to accept an approved HTML design instead of a Figma frame for new requirements, so that no Figma connection is needed.
+
+Intent: [compass/intent/2026-12-03-designs-without-figma.md](../compass/intent/2026-12-03-designs-without-figma.md)
+
+Design: none: process change, no app screens
+
+- Given a requirement from REQ-064 on (the Guides feature F-001 and everything after it) that is In build or Done · When check-spec runs · Then it passes with an approved HTML design in the repo and does not ask for a Figma frame link
+- Given a requirement before REQ-064 that has a Figma design · When check-spec runs · Then the existing Figma rules (REQ-057, REQ-061) still apply to it
+- Given an approved design · When it is merged · Then the approved version is the one in the merged commit
+
+## REQ-075 — Generate a design in a Claude session (route B)
+
+As the Product Owner, I want to say 'design REQ-xxx' in a Claude session and get the design in the shared format, so that designs cost nothing extra on my Claude plan.
+
+Intent: [compass/intent/2026-12-03-designs-without-figma.md](../compass/intent/2026-12-03-designs-without-figma.md)
+
+Design: none: process change, no app screens
+
+- Given an approved requirement with screens · When I ask a Claude session to design it · Then the session follows the repo skill, which uses the shared instructions and kit, writes the design in the shared format and runs the design check before opening the pull request
+- Given the design check fails · When the session finishes · Then it fixes the design or reports what is still failing instead of opening a pull request that fails CI
+
+## REQ-076 — Generate a design from the portal (route A)
+
+As the Product Owner, I want the portal to start the design of a requirement I approve there, so that designs are produced without opening a Claude session.
+
+Intent: [compass/intent/2026-12-03-designs-without-figma.md](../compass/intent/2026-12-03-designs-without-figma.md)
+
+Design: none: process change, no app screens
+
+- Given a requirement approved in the portal · When the portal starts design generation · Then the reference generator sends the shared instructions, kit and tokens to Claude and opens a pull request with the design in the shared format
+- Given a design made by the portal and one made in a Claude session for the same requirement · When both are checked · Then both pass the same design check and record which route made them
+- Given the Action has opened the design pull request · When I open the requirement in the portal · Then the portal shows its screens and screenshots, and I approve the design there or in the pull request
+- Given the Anthropic API key · When the generator runs · Then the key is read from a secret, never written to the repo or to a log
 
 ## REQ-101 — Sign in with Google
 

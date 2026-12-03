@@ -28,6 +28,7 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 | ADR-022 | 2026-11-27 | Figma file layout: one Components page, one section per feature | Accepted | REQ-061 |
 | ADR-023 | 2026-11-26 | Push notifications are sent by a free Cloudflare Worker | Accepted | REQ-062, REQ-063 |
 | ADR-024 | 2026-12-03 | Restore the full spec after the portal overwrite; portal requirements renumbered | Accepted | REQ-047, REQ-025, REQ-064, REQ-065, REQ-066, REQ-067, REQ-068, REQ-069, REQ-070 |
+| ADR-025 | 2026-12-03 | Designs without Figma from REQ-064 on, one generator for the portal and Claude sessions | Accepted | REQ-072, REQ-073, REQ-074, REQ-075, REQ-076, REQ-057, REQ-061 |
 
 ## ADR-001 — Static site on GitHub Pages with Firebase on the free Spark plan
 
@@ -268,3 +269,13 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 **Decision.** The Product Owner chose in chat (2026-12-03) to restore the full spec. The portal's F-001 requirements REQ-003…REQ-009 are renumbered REQ-064…REQ-070; its REQ-002 (accessibility and performance baseline) is the existing REQ-025. The portal's newer feature texts for F-001…F-003 (including the approved F-001 design) are kept; its 4 placeholder tests are dropped because TC-041…TC-044 already cover REQ-024 and REQ-025.
 
 **Consequences.** The portal must use REQ-064…REQ-070 for these requirements, or its next sync brings the collision back. Until the portal merges by requirement id instead of replacing the file, a portal sync can overwrite the spec again (second time after #140).
+
+## ADR-025 — Designs without Figma from REQ-064 on, one generator for the portal and Claude sessions
+
+**Status:** Accepted · **Date:** 2026-12-03 · **Requirements:** REQ-072, REQ-073, REQ-074, REQ-075, REQ-076, REQ-057, REQ-061
+
+**Context.** Drawing in Figma needs the Figma connector (MCP): the portal cannot connect it and sessions without it had to stop (REQ-057). The REQ-024 pilot (2026-11-30) drew the same 8 screens as HTML with no connector, closer to the code, but without shared building blocks or a visual check.
+
+**Decision.** The Product Owner chose in chat (2026-12-03) to generate designs as 360 px HTML screens built from a shared kit on the brand tokens, from both the portal (route A) and Claude sessions (route B), with the same result. Both routes follow compass/design-kit/INSTRUCTIONS.md; there is one generator: the portal starts a GitHub Action in this repo that runs it, and the portal shows the screens of the pull request it opens. One automatic design check runs on every design. The new library @anthropic-ai/sdk for route A was approved. The Figma rules (REQ-057, REQ-061) apply only to requirements before REQ-064.
+
+**Consequences.** No Figma connector is needed for new designs; earlier Figma designs stay as they are. Route A is paid per use with an Anthropic API key stored as a GitHub secret (about $0.40–0.70 per feature); route B runs on the Product Owner's Claude plan. A change to the instructions or kit changes both routes at once and is reviewed like code.

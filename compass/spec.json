@@ -518,6 +518,24 @@
         "REQ-069",
         "REQ-070"
       ]
+    },
+    {
+      "id": "ADR-025",
+      "date": "2026-12-03",
+      "title": "Designs without Figma from REQ-064 on, one generator for the portal and Claude sessions",
+      "status": "Accepted",
+      "context": "Drawing in Figma needs the Figma connector (MCP): the portal cannot connect it and sessions without it had to stop (REQ-057). The REQ-024 pilot (2026-11-30) drew the same 8 screens as HTML with no connector, closer to the code, but without shared building blocks or a visual check.",
+      "decision": "The Product Owner chose in chat (2026-12-03) to generate designs as 360 px HTML screens built from a shared kit on the brand tokens, from both the portal (route A) and Claude sessions (route B), with the same result. Both routes follow compass/design-kit/INSTRUCTIONS.md; there is one generator: the portal starts a GitHub Action in this repo that runs it, and the portal shows the screens of the pull request it opens. One automatic design check runs on every design. The new library @anthropic-ai/sdk for route A was approved. The Figma rules (REQ-057, REQ-061) apply only to requirements before REQ-064.",
+      "consequences": "No Figma connector is needed for new designs; earlier Figma designs stay as they are. Route A is paid per use with an Anthropic API key stored as a GitHub secret (about $0.40–0.70 per feature); route B runs on the Product Owner's Claude plan. A change to the instructions or kit changes both routes at once and is reviewed like code.",
+      "reqIds": [
+        "REQ-072",
+        "REQ-073",
+        "REQ-074",
+        "REQ-075",
+        "REQ-076",
+        "REQ-057",
+        "REQ-061"
+      ]
     }
   ],
   "requirements": [
@@ -2051,6 +2069,81 @@
         "Given I open a Guide that has suggestions\nWhen the page loads\nThen each suggestion shows an 'Add to checklist' action without opening any menu",
         "Given I use only a keyboard or a screen reader\nWhen I move through a suggestion\nThen the action can be reached and activated by keyboard and has an accessible name that includes the suggestion text (REQ-025 baseline)"
       ]
+    },
+    {
+      "id": "REQ-072",
+      "title": "Shared design instructions and kit, one source for the portal and Claude sessions",
+      "priority": "Must",
+      "status": "In build",
+      "intent": "compass/intent/2026-12-03-designs-without-figma.md",
+      "story": "As the Product Owner, I want every design to be generated from the same instructions, brand tokens and building blocks in the repo, so that a design looks and behaves the same whether the portal or a Claude session made it.",
+      "ac": [
+        "Given an approved requirement with screens\nWhen a design is generated in the portal or in a Claude session\nThen both read the same instructions file, the shared kit and src/styles/tokens.css from the repo at the same commit",
+        "Given a generated design\nWhen it is saved\nThen it follows one output format: a folder per feature with one 360 px HTML file per screen and a design file listing each screen with its REQ ids, recording which route (portal or session) and which model made it",
+        "Given the shared kit\nWhen a screen needs a button, chip, card, bottom sheet, message or list row\nThen it uses the kit's building block, built only on the brand tokens"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-03 in chat (designs without Figma, same result from the portal or a Claude session) — issue #156",
+      "design": "none: process change, no app screens"
+    },
+    {
+      "id": "REQ-073",
+      "title": "Automatic design check with screenshots",
+      "priority": "Must",
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-03-designs-without-figma.md",
+      "story": "As the Product Owner, I want one automatic check on every design, whichever way it was made, so that I only review designs that follow the rules and I can see every screen.",
+      "ac": [
+        "Given a design in a pull request\nWhen CI runs\nThen it fails if a requirement of the design has no screen, if a screen uses colours, fonts or spacing outside the brand tokens and the kit, if a text has no VI or no EN version, or if a button or field has no accessible name",
+        "Given a design file\nWhen CI runs\nThen it fails if a screen does not list the states it shows (empty, error, success where they apply)",
+        "Given a design that passes\nWhen CI finishes\nThen a 360 px screenshot of every screen is kept with the run for review"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-03 in chat (designs without Figma, same result from the portal or a Claude session) — issue #157",
+      "design": "none: process change, no app screens"
+    },
+    {
+      "id": "REQ-074",
+      "title": "Designs no longer need Figma for new requirements",
+      "priority": "Must",
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-03-designs-without-figma.md",
+      "story": "As the Product Owner, I want check-spec to accept an approved HTML design instead of a Figma frame for new requirements, so that no Figma connection is needed.",
+      "ac": [
+        "Given a requirement from REQ-064 on (the Guides feature F-001 and everything after it) that is In build or Done\nWhen check-spec runs\nThen it passes with an approved HTML design in the repo and does not ask for a Figma frame link",
+        "Given a requirement before REQ-064 that has a Figma design\nWhen check-spec runs\nThen the existing Figma rules (REQ-057, REQ-061) still apply to it",
+        "Given an approved design\nWhen it is merged\nThen the approved version is the one in the merged commit"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-03 in chat (designs without Figma, same result from the portal or a Claude session) — issue #158",
+      "design": "none: process change, no app screens"
+    },
+    {
+      "id": "REQ-075",
+      "title": "Generate a design in a Claude session (route B)",
+      "priority": "Must",
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-03-designs-without-figma.md",
+      "story": "As the Product Owner, I want to say 'design REQ-xxx' in a Claude session and get the design in the shared format, so that designs cost nothing extra on my Claude plan.",
+      "ac": [
+        "Given an approved requirement with screens\nWhen I ask a Claude session to design it\nThen the session follows the repo skill, which uses the shared instructions and kit, writes the design in the shared format and runs the design check before opening the pull request",
+        "Given the design check fails\nWhen the session finishes\nThen it fixes the design or reports what is still failing instead of opening a pull request that fails CI"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-03 in chat (designs without Figma, same result from the portal or a Claude session) — issue #159",
+      "design": "none: process change, no app screens"
+    },
+    {
+      "id": "REQ-076",
+      "title": "Generate a design from the portal (route A)",
+      "priority": "Should",
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-03-designs-without-figma.md",
+      "story": "As the Product Owner, I want the portal to start the design of a requirement I approve there, so that designs are produced without opening a Claude session.",
+      "ac": [
+        "Given a requirement approved in the portal\nWhen the portal starts design generation\nThen the reference generator sends the shared instructions, kit and tokens to Claude and opens a pull request with the design in the shared format",
+        "Given a design made by the portal and one made in a Claude session for the same requirement\nWhen both are checked\nThen both pass the same design check and record which route made them",
+        "Given the Action has opened the design pull request\nWhen I open the requirement in the portal\nThen the portal shows its screens and screenshots, and I approve the design there or in the pull request",
+        "Given the Anthropic API key\nWhen the generator runs\nThen the key is read from a secret, never written to the repo or to a log"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-03 in chat (designs without Figma, same result from the portal or a Claude session) — issue #160",
+      "design": "none: process change, no app screens"
     }
   ],
   "tests": [
@@ -3137,6 +3230,51 @@
       "title": "Make 'Add to checklist' visible on every Guide suggestion (acceptance criteria)",
       "reqIds": [
         "REQ-070"
+      ],
+      "type": "automated",
+      "status": "Not run"
+    },
+    {
+      "id": "TC-131",
+      "title": "Design kit: instructions, kit and gallery exist, both routes point to INSTRUCTIONS.md, the kit uses only brand tokens and its documented exceptions, and every gallery text has VI + EN",
+      "reqIds": [
+        "REQ-072"
+      ],
+      "type": "automated",
+      "status": "Not run"
+    },
+    {
+      "id": "TC-132",
+      "title": "Design check: fails on a missing REQ screen, a colour/font outside the kit, a text without EN, an unnamed control or a missing state; saves 360 px screenshots",
+      "reqIds": [
+        "REQ-073"
+      ],
+      "type": "automated",
+      "status": "Not run"
+    },
+    {
+      "id": "TC-133",
+      "title": "check-spec accepts an approved HTML design for REQ-064 on without a Figma frame; Figma rules still apply before REQ-064",
+      "reqIds": [
+        "REQ-074"
+      ],
+      "type": "automated",
+      "status": "Not run"
+    },
+    {
+      "id": "TC-134",
+      "title": "Repo skill generate-design follows INSTRUCTIONS.md and runs the design check before a PR (route B)",
+      "reqIds": [
+        "REQ-075"
+      ],
+      "type": "automated",
+      "status": "Not run"
+    },
+    {
+      "id": "TC-135",
+      "title": "Generator script reads the key from a secret, uses INSTRUCTIONS.md and the kit, and its output passes the same design check (route A)",
+      "reqIds": [
+        "REQ-076"
       ],
       "type": "automated",
       "status": "Not run"

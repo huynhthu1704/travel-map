@@ -1,0 +1,73 @@
+# Generate a Bee There design (REQ-072)
+
+These are **the** instructions for drawing a design from approved requirements. Both routes use this file as it is:
+- **Route A — portal:** the Compass portal starts the design GitHub Action, which sends this file, the kit and the
+  requirements to Claude (REQ-076).
+- **Route B — Claude session:** the repo skill `generate-design` follows this file (REQ-075).
+
+Do not copy these rules elsewhere; link to this file. A change here changes both routes at once.
+
+## Inputs
+1. The approved requirements: their entries in `compass/spec.json` (id, title, story, `ac`) and their intent file.
+2. The kit: `compass/design-kit/kit.css` (classes `dk-…`) and the example screens in `compass/design-kit/kit.html`.
+3. The brand tokens: `src/styles/tokens.css` (loaded by `kit.css`; never edit it for a design).
+4. For a screen that changes an existing page: the page's code under `src/pages/` or `src/components/`, so the
+   design matches what users already see.
+
+## Output (one format for both routes)
+A folder `compass/design/YYYY-MM-DD-topic/` with:
+- `design.md` — the design file (template in `compass/design/README.md`), Status Draft, one `### SCR-n · <name> — REQ-xxx`
+  section per screen with Purpose, Elements, States and `Screen: SCR-n-name.html`. Under the title it records
+  `Made by: route A (portal) | route B (Claude session)`, `Model: <model id>`, `Instructions: <commit of this file>`.
+- `SCR-n-name.html` — one file per screen and state (e.g. `SCR-2-add-sheet.html`, `SCR-2-add-sheet-error.html`).
+
+Each screen file:
+```html
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=360">
+  <meta name="dk-screen" content="SCR-2">
+  <meta name="dk-reqs" content="REQ-064, REQ-065">
+  <meta name="dk-state" content="error">  <!-- default | empty | loading | error | success | … -->
+  <title>SCR-2 · Add to checklist — error</title>
+  <link rel="stylesheet" href="../../design-kit/kit.css">
+  <script src="../../design-kit/kit.js" defer></script>
+</head>
+<body>
+  <main class="dk-screen"> … </main>
+</body>
+</html>
+```
+
+## Rules (the design check, REQ-073, tests each one)
+1. **Every requirement has a screen.** Each REQ id of the design appears in `dk-reqs` of at least one screen, or
+   `design.md` says why it has none (e.g. a rule with nothing to draw).
+2. **Kit and tokens only.** Only `kit.css` and `kit.js` are loaded; no `<style>` block, no other stylesheet or
+   script, no colour, font or shadow in a `style=""` attribute. Inline `style` is allowed only for layout
+   (`margin`, `padding`, `gap`, `width`, `height`, `flex`, `grid`, `align-…`, `justify-…`, `position`, `top/left/right/bottom`,
+   `text-align`). Need a new building block? Add it to `kit.css` and `kit.html` in its own reviewed change.
+3. **VI and EN.** Every visible text is Vietnamese (the default) with the English in `data-en` on the same element:
+   `<button class="dk-btn dk-btn--primary" data-en="Add">Thêm</button>`. Same for `aria-label` → `data-en-aria-label`
+   and `placeholder` → `data-en-placeholder`. Open a screen with `?lang=en` to see the English. Names of places and
+   people, numbers and dates need no translation.
+4. **Accessible names.** Every `button`, `a`, `input`, `select` and `textarea` has a name: its text, a `<label for>`,
+   or `aria-label`. Icon-only buttons always get `aria-label`. Toggles use `aria-pressed` (chips) or
+   `role="switch"` + `aria-checked`. Dialogs and sheets use `role="dialog"` + `aria-labelledby`; error messages
+   `role="alert"`. Touch targets are at least 44 px (the kit's buttons already are).
+5. **Required states are drawn.** For every screen draw each state its requirements name in Given/When/Then
+   (typically empty, error and success); the check compares the states in `design.md` with the `dk-state` files.
+6. **Phone first, 360 × 780.** One `.dk-screen` per file. Use `.dk-screen--scroll` only for a long page.
+7. **Readable.** Small and secondary text uses `.dk-caption` / `.dk-secondary` (`--color-text-secondary`), never
+   `--color-text-muted` (below WCAG AA on white). Don't put text on `--honey-500` except the primary button.
+8. **Realistic content.** Use the demo trips (Singapore & Malaysia, Kyoto, Bali) and real-sounding text, never
+   "Lorem ipsum". Mark numbers that do not exist yet as `[N]`.
+9. **No invented features.** Draw only what the requirements and their intent say. Open questions go under
+   `## Notes` in `design.md`, not into the screens.
+
+## After generating
+- Run the design check (`npm test` runs it for every design folder) and fix every failure.
+- The check saves a 360 px screenshot of each screen; look at them before asking for approval.
+- Open a PR with the folder; the Product Owner approves the design there (`Status: Approved (by …, date)`). The
+  approved design is the one in the merged commit.

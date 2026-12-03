@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Bee There design kit</title>
+  <link rel="stylesheet" href="kit.css">
+  <script src="kit.js" defer></script>
+</head>
+<body>
+<!--
+  Bee There design kit gallery (REQ-072). Every building block a design may use, written the way a screen file
+  must be written (compass/design-kit/INSTRUCTIONS.md): kit classes only, layout-only inline style, VI text with
+  data-en, accessible names. Open with ?lang=en for English. Copy blocks from here into screens.
+-->
+<div class="dk-board">
+
+  <!-- 1. Page: back link, eyebrow, title, chips, card with list rows -->
+  <section>
+    <p class="dk-board__label">1 · Page, chips, card, list rows</p>
+    <main class="dk-screen">
+      <a class="dk-back" href="#" data-en="← All guides">← Tất cả cẩm nang</a>
+      <p class="dk-eyebrow" data-en="Guide">Cẩm nang</p>
+      <h1 class="dk-h1">Singapore</h1>
+      <div class="dk-chips" role="group" aria-label="Chủ đề" data-en-aria-label="Topic">
+        <button class="dk-chip" type="button" aria-pressed="true" data-en="Documents">Giấy tờ</button>
+        <button class="dk-chip" type="button" aria-pressed="false" data-en="Money">Tiền</button>
+        <button class="dk-chip" type="button" aria-pressed="false" data-en="Transport">Đi lại</button>
+      </div>
+      <section class="dk-card">
+        <h2 class="dk-h3" data-en="Visas &amp; documents">Visa &amp; giấy tờ</h2>
+        <div class="dk-row">
+          <p class="dk-body dk-grow" data-en="Fill in the SG Arrival Card within 3 days before arrival.">Khai SG Arrival Card trong vòng 3 ngày trước khi đến.</p>
+          <button class="dk-btn dk-btn--soft dk-btn--sm" type="button" aria-label="Thêm vào checklist: SG Arrival Card" data-en-aria-label="Add to checklist: SG Arrival Card">
+            <svg class="dk-icon dk-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-en="Checklist">Checklist</span>
+          </button>
+        </div>
+        <div class="dk-row">
+          <p class="dk-body dk-grow" data-en="Passport valid for at least 6 months.">Hộ chiếu còn hạn ít nhất 6 tháng.</p>
+          <button class="dk-btn dk-btn--done dk-btn--sm" type="button" aria-label="Đã thêm vào checklist: hộ chiếu" data-en-aria-label="Added to checklist: passport">
+            <svg class="dk-icon dk-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+            <span data-en="Added">Đã thêm</span>
+          </button>
+        </div>
+      </section>
+      <div class="dk-inline">
+        <span class="dk-tag" data-en="From Guide">Từ cẩm nang</span>
+        <span class="dk-tag dk-tag--info" data-en="Before the trip">Trước chuyến đi</span>
+        <span class="dk-tag dk-tag--success" data-en="Done">Xong</span>
+      </div>
+      <p class="dk-caption" data-en="Small notes use the caption style (secondary text colour).">Ghi chú nhỏ dùng kiểu caption (màu chữ phụ).</p>
+    </main>
+  </section>
+
+  <!-- 2. Bottom sheet with options, buttons -->
+  <section>
+    <p class="dk-board__label">2 · Bottom sheet, options, buttons</p>
+    <main class="dk-screen">
+      <h1 class="dk-h2" data-en="Buttons">Nút</h1>
+      <button class="dk-btn dk-btn--primary dk-btn--block" type="button" data-en="Primary">Chính</button>
+      <button class="dk-btn dk-btn--secondary dk-btn--block" type="button" data-en="Secondary">Phụ</button>
+      <div class="dk-scrim"></div>
+      <div class="dk-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <h2 class="dk-h3" id="sheet-title" data-en="Add to which trip?">Thêm vào chuyến nào?</h2>
+        <button class="dk-option" type="button">
+          <span class="dk-badge" aria-hidden="true">SG</span>
+          <span class="dk-grow">Singapore &amp; Malaysia<small data-en="10–14 Nov 2026 · shared checklist">10–14/11/2026 · checklist chung</small></span>
+        </button>
+        <button class="dk-option" type="button">
+          <span class="dk-badge" aria-hidden="true">KY</span>
+          <span class="dk-grow">Kyoto 2027<small data-en="2–8 Apr 2027 · shared checklist">2–8/4/2027 · checklist chung</small></span>
+        </button>
+        <button class="dk-option" type="button" aria-disabled="true">
+          <span class="dk-badge" aria-hidden="true">BA</span>
+          <span class="dk-grow">Bali 2027<small data-en="Already on this checklist">Đã có trong checklist này</small></span>
+        </button>
+        <div class="dk-inline">
+          <button class="dk-btn dk-btn--ghost dk-grow" type="button" data-en="Cancel">Huỷ</button>
+          <button class="dk-btn dk-btn--dark dk-grow" type="button" data-en="Add">Thêm</button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- 3. Form, switch, checklist items, alerts, toast -->
+  <section>
+    <p class="dk-board__label">3 · Form, switch, checklist, messages</p>
+    <main class="dk-screen">
+      <h1 class="dk-h2" data-en="Checklist">Checklist</h1>
+      <div class="dk-field">
+        <label for="item" data-en="New item">Việc mới</label>
+        <input class="dk-input" id="item" placeholder="VD: Mua SIM" data-en-placeholder="e.g. Buy a SIM card">
+        <span class="dk-field__error" role="alert" data-en="Please enter the item.">Vui lòng nhập nội dung.</span>
+      </div>
+      <div class="dk-inline">
+        <span class="dk-grow" id="sw-label" data-en="Remind me">Nhắc tôi</span>
+        <button class="dk-switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw-label"></button>
+      </div>
+      <section class="dk-card">
+        <div class="dk-check"><input type="checkbox" id="c1" checked><label for="c1" data-en="Book airport transfer">Đặt xe đưa đón sân bay</label></div>
+        <div class="dk-check"><input type="checkbox" id="c2"><label for="c2" data-en="Exchange 500 SGD">Đổi 500 SGD</label><span class="dk-tag dk-tag--info" data-en="Before the trip">Trước chuyến đi</span></div>
+      </section>
+      <div class="dk-alert dk-alert--error" role="alert">
+        <p class="dk-body"><b data-en="Not added.">Chưa thêm được.</b> <span data-en="You seem to be offline. Try again.">Có vẻ bạn đang offline. Thử lại nhé.</span></p>
+      </div>
+      <div class="dk-alert"><p class="dk-body" data-en="Info message.">Thông báo thông tin.</p></div>
+      <div class="dk-toast" role="status">
+        <span data-en="Added to the checklist">Đã thêm vào checklist</span>
+        <a href="#" data-en="View">Xem</a>
+      </div>
+    </main>
+  </section>
+
+  <!-- 4. KPI card, empty state -->
+  <section>
+    <p class="dk-board__label">4 · Number card, empty state</p>
+    <main class="dk-screen">
+      <p class="dk-eyebrow" data-en="Admin · Insights">Admin · Thống kê</p>
+      <section class="dk-card">
+        <span class="dk-num">[N]</span>
+        <p class="dk-caption" data-en="suggestions added to checklists">gợi ý đã thêm vào checklist</p>
+      </section>
+      <section class="dk-card dk-center">
+        <span class="dk-badge dk-badge--lg" aria-hidden="true">🐝</span>
+        <h2 class="dk-h3" data-en="No trips yet">Chưa có chuyến đi</h2>
+        <p class="dk-body dk-secondary" data-en="Create a trip to add Guide tips to its checklist.">Tạo một chuyến đi để thêm gợi ý từ cẩm nang vào checklist.</p>
+        <button class="dk-btn dk-btn--primary" type="button" data-en="Create a trip">Tạo chuyến đi</button>
+      </section>
+      <button class="dk-btn dk-btn--danger dk-btn--block dk-end" type="button" data-en="Try again">Thử lại</button>
+    </main>
+  </section>
+
+</div>
+</body>
+</html>

@@ -9,8 +9,8 @@ Design: none: process change, no app screens
   (folder per design, `design.md` + one 360 px HTML file per screen and state, `dk-screen`/`dk-reqs`/`dk-state` meta
   tags, route/model/commit recorded) and the rules the design check (REQ-073) will test
 - `compass/design-kit/kit.css` — building blocks (`dk-…`: text styles, buttons, chips, card, list row, option,
-  tags, checklist item, field, switch, bottom sheet, toast, alerts) built only on `src/styles/tokens.css`; three
-  kit-only values copied from `app.css`, documented in `:root`
+  tags, checklist item, field, switch, bottom sheet, toast, alerts) built only on `src/styles/tokens.css`; kit-only
+  values (from `app.css`, plus a darker brand text for contrast), documented in `:root`
 - `compass/design-kit/kit.js` — `?lang=en` shows the English (`data-en`, `data-en-aria-label`, `data-en-placeholder`)
 - `compass/design-kit/kit.html` — gallery of every block, written as a screen must be written
 - `tests/designKit.test.mjs` — TC-131

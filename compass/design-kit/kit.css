@@ -13,6 +13,7 @@
   --dk-danger-strong: #c4472a; /* .btn--danger, .toast--error in app.css */
   --dk-danger-line: #ffb8a6; /* .btn--coral border in app.css */
   --dk-scrim: rgba(31, 26, 20, 0.45); /* --ink-900 at 45 % */
+  --dk-text-brand: var(--honey-800); /* brand text ≥ 4.5:1; --color-text-brand (honey-700) is ~4:1 on the canvas */
   --dk-on-dark-soft: rgba(255, 255, 255, 0.25); /* icon circle on the error toast */
   /* Small text uses --color-text-secondary: --color-text-muted (#8a8072) is ~4:1 on white, below WCAG AA 4.5:1 */
 }
@@ -41,9 +42,9 @@ body { margin: 0; padding: var(--spacing-xl); font-family: var(--font-body); col
 .dk-body { margin: 0; font-size: 14px; }
 .dk-strong { margin: 0; font-size: 14px; font-weight: 600; }
 .dk-caption { margin: 0; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
-.dk-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-brand); }
+.dk-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-text-brand); }
 .dk-secondary { color: var(--color-text-secondary); }
-.dk-brand { color: var(--color-text-brand); }
+.dk-brand { color: var(--dk-text-brand); }
 .dk-num { font: 700 32px/1.1 var(--font-heading); }
 
 /* Layout helpers */
@@ -55,7 +56,7 @@ body { margin: 0; padding: var(--spacing-xl); font-family: var(--font-body); col
 .dk-center { text-align: center; align-items: center; }
 
 /* Back link */
-.dk-back { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--color-text-brand); text-decoration: none; }
+.dk-back { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--dk-text-brand); text-decoration: none; }
 
 /* Buttons — Figma "Button" (Primary, Secondary, Dark, Ghost) + Soft and Danger from app.css */
 .dk-btn {
@@ -66,7 +67,7 @@ body { margin: 0; padding: var(--spacing-xl); font-family: var(--font-body); col
 .dk-btn--primary { background: var(--color-bg-brand); color: var(--color-text-on-brand); }
 .dk-btn--secondary { background: var(--color-bg-surface); box-shadow: inset 0 0 0 1.5px var(--color-border-strong); }
 .dk-btn--dark { background: var(--color-bg-inverse); color: var(--color-text-on-inverse); }
-.dk-btn--ghost { color: var(--color-text-brand); }
+.dk-btn--ghost { color: var(--dk-text-brand); }
 .dk-btn--soft { background: var(--color-bg-subtle); }
 .dk-btn--danger { background: var(--dk-danger-strong); color: var(--color-text-on-inverse); }
 .dk-btn--done { background: var(--mint-100); color: var(--color-text-primary); }
@@ -141,6 +142,7 @@ body { margin: 0; padding: var(--spacing-xl); font-family: var(--font-body); col
 .dk-toast--error { background: var(--dk-danger-strong); }
 .dk-toast--error::before { content: '!'; background: var(--dk-on-dark-soft); }
 .dk-toast a { margin-left: auto; color: var(--honey-300); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.dk-toast--error a { color: var(--color-text-on-inverse); text-decoration: underline; } /* honey-300 on the red is ~3.4:1 */
 .dk-alert { display: flex; gap: 10px; align-items: flex-start; padding: var(--spacing-md) 14px; border-radius: var(--radius-md); background: var(--sky-100); }
 .dk-alert--error { background: var(--coral-100); box-shadow: inset 0 0 0 1.5px var(--dk-danger-line); }
 .dk-alert--success { background: var(--mint-100); }

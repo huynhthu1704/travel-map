@@ -50,7 +50,9 @@ Each screen file:
    `text-align`). Need a new building block? Add it to `kit.css` and `kit.html` in its own reviewed change.
 3. **VI and EN.** Every visible text is Vietnamese (the default) with the English in `data-en` on the same element:
    `<button class="dk-btn dk-btn--primary" data-en="Add">Thêm</button>`. Same for `aria-label` → `data-en-aria-label`
-   and `placeholder` → `data-en-placeholder`. Open a screen with `?lang=en` to see the English. Names of places and
+   and `placeholder` → `data-en-placeholder`. Put `data-en` on the innermost element that holds only text (English
+   replaces the element's whole content, so bold text or an icon inside it would be lost): wrap mixed text in `<span>`s.
+   Open a screen with `?lang=en` to see the English. Names of places and
    people, numbers and dates need no translation.
 4. **Accessible names.** Every `button`, `a`, `input`, `select` and `textarea` has a name: its text, a `<label for>`,
    or `aria-label`. Icon-only buttons always get `aria-label`. Toggles use `aria-pressed` (chips) or
@@ -60,7 +62,8 @@ Each screen file:
    (typically empty, error and success); the check compares the states in `design.md` with the `dk-state` files.
 6. **Phone first, 360 × 780.** One `.dk-screen` per file. Use `.dk-screen--scroll` only for a long page.
 7. **Readable.** Small and secondary text uses `.dk-caption` / `.dk-secondary` (`--color-text-secondary`), never
-   `--color-text-muted` (below WCAG AA on white). Don't put text on `--honey-500` except the primary button.
+   `--color-text-muted` (below WCAG AA on white). Brand-coloured text uses the kit classes (`.dk-brand`, `.dk-eyebrow`; `--dk-text-brand`, ≥ 4.5:1), not
+   `--color-text-brand` directly. Don't put text on the brand yellow except in the primary button.
 8. **Realistic content.** Use the demo trips (Singapore & Malaysia, Kyoto, Bali) and real-sounding text, never
    "Lorem ipsum". Mark numbers that do not exist yet as `[N]`.
 9. **No invented features.** Draw only what the requirements and their intent say. Open questions go under

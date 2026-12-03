@@ -1,6 +1,6 @@
 # Intent: Designs generated from approved requirements, without Figma, the same from the portal or a Claude session
 
-Status: Draft
+Status: Approved (by Christine, 2026-12-03)
 Requested: 2026-11-30 / 2026-12-03 by Christine, in chat (after the REQ-024 design pilot: "replace figma with claude
 design … figma requires mcp to connect in the portal while claude design does not need"; generation runs in "both A
 and B, ensure the same results despite generating in the portal or claude session")
@@ -53,4 +53,11 @@ shared building blocks and no visual check. The shared kit and the automatic che
   check and a reference script the portal can call).
 
 ## Requirements
-<filled after approval>
+- REQ-072 — Shared design instructions and kit, one source for the portal and Claude sessions (#156)
+- REQ-073 — Automatic design check with screenshots (#157)
+- REQ-074 — Designs no longer need Figma for new requirements (#158)
+- REQ-075 — Generate a design in a Claude session, route B (#159)
+- REQ-076 — Generate a design from the portal, route A (#160)
+
+Numbers assume the portal's 8 Guides requirements become REQ-064…REQ-071 (spec repair, still to be agreed).
+New library `@anthropic-ai/sdk` for the route A generator approved by Christine in chat (2026-12-03).

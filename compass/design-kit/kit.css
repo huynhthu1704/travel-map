@@ -1,0 +1,152 @@
+/*
+ * Bee There design kit (REQ-072) — the only stylesheet a design screen may use.
+ * Built on the brand tokens in src/styles/tokens.css (kept in line with the Figma variables).
+ * Both design routes (Claude session, portal → GitHub Action) use this file; see INSTRUCTIONS.md.
+ * Rule: no colour, font or shadow value is written here except through a token, with the
+ * exceptions listed in "Kit-only values" in :root, each with a comment saying where it comes from.
+ */
+@import url('../../src/styles/tokens.css');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lexend:wght@600;700&display=swap');
+
+:root {
+  /* Kit-only values: not tokens yet (from app.css, or derived from a token for contrast) */
+  --dk-danger-strong: #c4472a; /* .btn--danger, .toast--error in app.css */
+  --dk-danger-line: #ffb8a6; /* .btn--coral border in app.css */
+  --dk-scrim: rgba(31, 26, 20, 0.45); /* --ink-900 at 45 % */
+  --dk-text-brand: var(--honey-800); /* brand text ≥ 4.5:1; --color-text-brand (honey-700) is ~4:1 on the canvas */
+  --dk-on-dark-soft: rgba(255, 255, 255, 0.25); /* icon circle on the error toast */
+  /* Small text uses --color-text-secondary: --color-text-muted (#8a8072) is ~4:1 on white, below WCAG AA 4.5:1 */
+}
+
+/* Page around the phone frames (only in a preview; never part of a screen) */
+html { background: var(--ink-100); }
+body { margin: 0; padding: var(--spacing-xl); font-family: var(--font-body); color: var(--color-text-primary); }
+.dk-board { display: flex; flex-wrap: wrap; gap: var(--spacing-2xl); align-items: flex-start; }
+.dk-board__label { font: 600 13px var(--font-body); color: var(--color-text-secondary); margin: 0 0 var(--spacing-sm); }
+
+/* Phone frame: 360 × 780, the app's phone-first width */
+.dk-screen {
+  position: relative; box-sizing: border-box; width: 360px; height: 780px; overflow: hidden;
+  display: flex; flex-direction: column; gap: var(--spacing-md);
+  padding: var(--spacing-lg); background: var(--color-bg-canvas);
+  font-family: var(--font-body); font-size: 14px; line-height: 1.45; color: var(--color-text-primary);
+}
+.dk-screen--scroll { height: auto; min-height: 780px; }
+.dk-screen *, .dk-screen *::before, .dk-screen *::after { box-sizing: border-box; }
+
+/* Text styles (same names as the Figma text styles) */
+.dk-h1 { margin: 0; font: 700 32px/1.2 var(--font-heading); }
+.dk-h2 { margin: 0; font: 600 24px/1.25 var(--font-heading); }
+.dk-h3 { margin: 0; font: 600 18px/1.3 var(--font-heading); }
+.dk-body-l { margin: 0; font-size: 16px; }
+.dk-body { margin: 0; font-size: 14px; }
+.dk-strong { margin: 0; font-size: 14px; font-weight: 600; }
+.dk-caption { margin: 0; font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+.dk-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-text-brand); }
+.dk-secondary { color: var(--color-text-secondary); }
+.dk-brand { color: var(--dk-text-brand); }
+.dk-num { font: 700 32px/1.1 var(--font-heading); }
+
+/* Layout helpers */
+.dk-stack { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.dk-stack--sm { gap: var(--spacing-sm); }
+.dk-inline { display: flex; align-items: center; gap: var(--spacing-sm); flex-wrap: wrap; }
+.dk-grow { flex: 1; min-width: 0; }
+.dk-end { margin-top: auto; }
+.dk-center { text-align: center; align-items: center; }
+
+/* Back link */
+.dk-back { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--dk-text-brand); text-decoration: none; }
+
+/* Buttons — Figma "Button" (Primary, Secondary, Dark, Ghost) + Soft and Danger from app.css */
+.dk-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-sm);
+  min-height: 44px; padding: 0 var(--spacing-lg); border: 0; border-radius: var(--radius-full);
+  font: 600 15px var(--font-body); color: var(--color-text-primary); background: transparent; text-decoration: none; cursor: pointer;
+}
+.dk-btn--primary { background: var(--color-bg-brand); color: var(--color-text-on-brand); }
+.dk-btn--secondary { background: var(--color-bg-surface); box-shadow: inset 0 0 0 1.5px var(--color-border-strong); }
+.dk-btn--dark { background: var(--color-bg-inverse); color: var(--color-text-on-inverse); }
+.dk-btn--ghost { color: var(--dk-text-brand); }
+.dk-btn--soft { background: var(--color-bg-subtle); }
+.dk-btn--danger { background: var(--dk-danger-strong); color: var(--color-text-on-inverse); }
+.dk-btn--done { background: var(--mint-100); color: var(--color-text-primary); }
+.dk-btn--sm { padding: 0 var(--spacing-md); font-size: 13px; }
+.dk-btn--block { width: 100%; }
+.dk-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* Chips — Figma "Chip / Filter" (Selected = aria-pressed="true") */
+.dk-chips { display: flex; gap: var(--spacing-sm); flex-wrap: wrap; }
+.dk-chip {
+  min-height: 40px; padding: 0 var(--spacing-md); border: 1.5px solid var(--color-border-strong); border-radius: var(--radius-full);
+  background: var(--color-bg-surface); font: 600 13px var(--font-body); color: var(--color-text-primary); cursor: pointer;
+}
+.dk-chip[aria-pressed='true'] { background: var(--color-bg-inverse); border-color: var(--color-bg-inverse); color: var(--color-text-on-inverse); }
+
+/* Card */
+.dk-card { display: flex; flex-direction: column; gap: var(--spacing-sm); padding: var(--spacing-lg); border-radius: var(--radius-lg); background: var(--color-bg-surface); box-shadow: var(--shadow-card); }
+
+/* List row — Figma "Guide / Suggestion row" and the like: text + optional action, divider on top */
+.dk-row { display: flex; align-items: center; gap: var(--spacing-sm); min-height: 48px; padding: var(--spacing-sm) 0; border-top: 1px solid var(--color-border-default); }
+.dk-row:first-child { border-top: 0; }
+.dk-row--hl { margin: 0 calc(-1 * var(--spacing-lg)); padding-left: var(--spacing-lg); padding-right: var(--spacing-lg); background: var(--color-bg-subtle); }
+
+/* Selectable option (e.g. pick a trip) */
+.dk-option {
+  display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; padding: var(--spacing-sm) 14px;
+  border: 1.5px solid var(--color-border-default); border-radius: var(--radius-md); background: var(--color-bg-surface);
+  font: 600 15px var(--font-body); color: var(--color-text-primary); text-align: left; cursor: pointer;
+}
+.dk-option[aria-disabled='true'] { background: var(--color-border-default); cursor: not-allowed; }
+.dk-option small { display: block; font-size: 12px; font-weight: 400; color: var(--color-text-secondary); }
+
+/* Badge (square initials or icon) and tags */
+.dk-badge { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--color-bg-brand-soft); font: 700 13px var(--font-heading); color: var(--color-text-primary); }
+.dk-badge--lg { width: 64px; height: 64px; border-radius: var(--radius-full); font-size: 28px; }
+.dk-tag { display: inline-flex; align-items: center; padding: 2px var(--spacing-sm); border-radius: var(--radius-full); background: var(--color-bg-brand-soft); font-size: 11px; font-weight: 600; color: var(--color-text-primary); white-space: nowrap; }
+.dk-tag--info { background: var(--sky-100); }
+.dk-tag--success { background: var(--mint-100); }
+
+/* Checkbox item */
+.dk-check { display: flex; align-items: center; gap: var(--spacing-md); min-height: 48px; border-top: 1px solid var(--color-border-default); }
+.dk-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--honey-500); }
+.dk-check label { flex: 1; }
+.dk-check input:checked + label { text-decoration: line-through; color: var(--color-text-secondary); }
+
+/* Form field */
+.dk-field { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.dk-field label { font-weight: 600; font-size: 13px; }
+.dk-input { min-height: 44px; padding: 0 var(--spacing-md); border: 1.5px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-bg-surface); font: 400 15px var(--font-body); color: var(--color-text-primary); }
+.dk-field__error { font-size: 12px; font-weight: 600; color: var(--dk-danger-strong); }
+
+/* Switch — Figma "Switch" (role="switch", aria-checked) */
+.dk-switch { position: relative; flex: none; width: 48px; height: 28px; border: 0; border-radius: var(--radius-full); background: var(--color-border-strong); cursor: pointer; }
+.dk-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-bg-surface); }
+.dk-switch[aria-checked='true'] { background: var(--color-bg-brand); }
+.dk-switch[aria-checked='true']::after { left: 23px; }
+
+/* Overlays: scrim + bottom sheet (dialog), toast, inline alerts */
+.dk-scrim { position: absolute; inset: 0; background: var(--dk-scrim); }
+.dk-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-xl); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-bg-surface); box-shadow: var(--shadow-pop);
+}
+.dk-sheet::before { content: ''; align-self: center; width: 40px; height: 4px; border-radius: var(--radius-full); background: var(--color-border-strong); }
+.dk-toast {
+  position: absolute; left: var(--spacing-lg); right: var(--spacing-lg); bottom: var(--spacing-xl);
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: var(--spacing-sm) 14px; border-radius: var(--radius-md);
+  background: var(--color-bg-inverse); color: var(--color-text-on-inverse); box-shadow: var(--shadow-pop);
+}
+.dk-toast::before { content: '✓'; flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--mint-500); font-weight: 700; }
+.dk-toast--error { background: var(--dk-danger-strong); }
+.dk-toast--error::before { content: '!'; background: var(--dk-on-dark-soft); }
+.dk-toast a { margin-left: auto; color: var(--honey-300); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.dk-toast--error a { color: var(--color-text-on-inverse); text-decoration: underline; } /* honey-300 on the red is ~3.4:1 */
+.dk-alert { display: flex; gap: 10px; align-items: flex-start; padding: var(--spacing-md) 14px; border-radius: var(--radius-md); background: var(--sky-100); }
+.dk-alert--error { background: var(--coral-100); box-shadow: inset 0 0 0 1.5px var(--dk-danger-line); }
+.dk-alert--success { background: var(--mint-100); }
+
+/* Icons: inline SVG with stroke="currentColor"; decorative ones get aria-hidden="true" */
+.dk-icon { flex: none; width: 18px; height: 18px; }
+.dk-icon--sm { width: 14px; height: 14px; }

@@ -3,13 +3,13 @@
  * Built on the brand tokens in src/styles/tokens.css (kept in line with the Figma variables).
  * Both design routes (Claude session, portal → GitHub Action) use this file; see INSTRUCTIONS.md.
  * Rule: no colour, font or shadow value is written here except through a token, with the
- * exceptions listed in "Kit-only values" (each copied from src/styles/app.css, where the app uses it).
+ * exceptions listed in "Kit-only values" in :root, each with a comment saying where it comes from.
  */
 @import url('../../src/styles/tokens.css');
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lexend:wght@600;700&display=swap');
 
 :root {
-  /* Kit-only values: not tokens yet, used by the app itself */
+  /* Kit-only values: not tokens yet (from app.css, or derived from a token for contrast) */
   --dk-danger-strong: #c4472a; /* .btn--danger, .toast--error in app.css */
   --dk-danger-line: #ffb8a6; /* .btn--coral border in app.css */
   --dk-scrim: rgba(31, 26, 20, 0.45); /* --ink-900 at 45 % */

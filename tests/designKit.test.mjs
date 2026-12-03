@@ -40,9 +40,10 @@ test('TC-131: every var() in the kit and gallery names a real token; no named co
   assert.ok(used.length > 50, 'the kit uses tokens');
   assert.deepEqual([...new Set(used.filter((v) => !defined.has(v)))], [], 'unknown tokens');
   const named = /\b(red|green|blue|white|black|gray|grey|yellow|orange|purple|pink|brown|navy|teal|gold|silver|maroon|olive|lime|aqua|cyan|magenta|fuchsia|beige|tan|coral|salmon|tomato|crimson|indigo|violet)\b/i;
-  const values = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:^|[;{]\s*)(color|background(?:-color)?|border(?:-[\w]+)?|outline|fill|stroke|box-shadow|accent-color|text-decoration-color)\s*:\s*([^;}]+)/gm)];
+  const values = [...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]*;/g, '').matchAll(/(?:^|[;{]\s*)([\w-]+)\s*:\s*([^;}]+)/gm)]
+    .filter((m) => !/^(content|font|font-family|transition|animation)$/.test(m[1]));
   assert.ok(values.length > 20, 'colour declarations found');
-  const bad = values.map((m) => m[2].replace(/var\([^)]*\)/g, '')).filter((v) => named.test(v));
+  const bad = values.map((m) => m[2].replace(/var\((--[\w-]+)\)/g, '')).filter((v) => named.test(v));
   assert.deepEqual(bad, [], 'named colours: use a token');
 });
 
@@ -51,6 +52,7 @@ test('TC-131: every gallery text has VI and EN, every control a name, and no own
   const body = html.slice(html.indexOf('<body>')).replace(/<!--[\s\S]*?-->/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '');
   assert.ok(!/<style\b/.test(html), 'no <style> block');
   assert.deepEqual([...html.matchAll(/<link [^>]*href="([^"]+)"/g)].map((m) => m[1]), ['kit.css']);
+  assert.deepEqual([...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1].match(/src="([^"]+)"/)?.[1] || 'inline'), ['kit.js'], 'only kit.js');
   assert.ok(!/style="[^"]*(color|font|background|shadow)/.test(body), 'no colours or fonts in inline style');
   // Text that is the same in both languages: place and trip names, numbers, placeholders, emoji
   const same = /^(Singapore|Singapore &amp; Malaysia|Kyoto 2027|Bali 2027|SG|KY|BA|\[N\]|🐝|[\s\d·–\-]+)$/;
@@ -77,7 +79,11 @@ test('TC-131: every gallery text has VI and EN, every control a name, and no own
   for (const m of body.matchAll(/<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
     const named = /aria-label(ledby)?="/.test(m[2]) || m[3].replace(/<[^>]+>/g, '').trim();
     assert.ok(named, `${m[1]} without a name: ${m[0].slice(0, 80)}`);
-    if (/aria-label="/.test(m[2])) assert.ok(/data-en-aria-label="/.test(m[2]), `aria-label without data-en-aria-label: ${m[2]}`);
+  }
+  for (const m of body.matchAll(/<[a-z0-9]+\b([^>]*)>/g)) {
+    for (const a of ['aria-label', 'placeholder', 'title']) {
+      if (new RegExp(`\\s${a}="`).test(m[1])) assert.ok(m[1].includes(` data-en-${a}="`), `${a} without data-en-${a}: ${m[1]}`);
+    }
   }
 });
 

@@ -70,7 +70,8 @@ Each screen file:
    `## Notes` in `design.md`, not into the screens.
 
 ## After generating
-- Run the design check (`npm test` runs it for every design folder) and fix every failure.
+- Run the design check and fix every failure (REQ-073 adds it to `npm test` for every design folder; until then,
+  check the rules above by hand).
 - The check saves a 360 px screenshot of each screen; look at them before asking for approval.
 - Open a PR with the folder; the Product Owner approves the design there (`Status: Approved (by …, date)`). The
   approved design is the one in the merged commit.

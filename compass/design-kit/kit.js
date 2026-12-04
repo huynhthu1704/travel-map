@@ -8,4 +8,5 @@
   document.querySelectorAll('[data-en-aria-label]').forEach((el) => { el.setAttribute('aria-label', el.getAttribute('data-en-aria-label')); });
   document.querySelectorAll('[data-en-placeholder]').forEach((el) => { el.setAttribute('placeholder', el.getAttribute('data-en-placeholder')); });
   document.querySelectorAll('[data-en-title]').forEach((el) => { el.title = el.getAttribute('data-en-title'); });
+  document.querySelectorAll('[data-en-alt]').forEach((el) => { el.alt = el.getAttribute('data-en-alt'); });
 })();

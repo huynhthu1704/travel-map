@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { designFolderProblems } from './check-design.mjs';
 
 const dir = new URL('./', import.meta.url);
 const read = (f) => (existsSync(new URL(f, dir)) ? readFileSync(new URL(f, dir), 'utf8') : '');
@@ -148,6 +149,9 @@ export function intentProblems(spec, readIntent) {
 export const DESIGN_REQUIRED_FROM = 52;
 /** REQ-057: from this requirement on, a UI design file must link at least one Figma frame */
 export const FIGMA_REQUIRED_FROM = 56;
+// REQ-074: from here on a design is HTML screens in compass/design/<folder>/ (REQ-072 kit), checked by
+// compass/check-design.mjs; the Figma rules (REQ-057, REQ-061) apply only to the requirements before it
+export const HTML_DESIGN_FROM = 64;
 /** a frame link in the project's Figma file (spec.designTool); any Figma file when designTool is not set */
 const figmaFrame = (text, designTool) => {
   const key = /figma\.com\/design\/([0-9A-Za-z]{22,128})/.exec(designTool || '')?.[1] || '[0-9A-Za-z]{22,128}';
@@ -166,8 +170,8 @@ export function designProblems(spec, readDesign) {
       continue;
     }
     if (/^none:\s*\S/i.test(r.design)) continue;
-    if (!/^compass\/design\/[\w.-]+\.md$/.test(r.design)) {
-      problems.push(`${r.id} design should look like compass/design/<file>.md or "none: <reason>"`);
+    if (!/^compass\/design\/([\w.-]+\.md|[\w.-]+\/design\.md)$/.test(r.design)) {
+      problems.push(`${r.id} design should look like compass/design/<file>.md, compass/design/<folder>/design.md or "none: <reason>"`);
       continue;
     }
     const text = readDesign(r.design);
@@ -175,7 +179,15 @@ export function designProblems(spec, readDesign) {
     // whole id only: REQ-100 must not match inside REQ-1000
     else if (!new RegExp(`\\b${r.id}(?!\\d)`).test(text)) problems.push(`${r.design} does not mention ${r.id}`);
     else if ((r.status === 'In build' || r.status === 'Done') && !/^Status:\s*Approved\b/m.test(text)) problems.push(`${r.id} is ${r.status} but ${r.design} is not Approved — no code before the design is approved`);
-    else if (n >= FIGMA_REQUIRED_FROM && !isBaseline(n) && (r.status === 'In build' || r.status === 'Done') && !figmaFrame(text, spec.designTool)) problems.push(`${r.id} is ${r.status} but ${r.design} links no Figma frame of ${spec.designTool || 'the project Figma file'} (…?node-id=…) — draw it in Figma and get it approved (REQ-057)`);
+    else if (n >= HTML_DESIGN_FROM && !isBaseline(n) && (r.status === 'In build' || r.status === 'Done')) {
+      const dir = r.design.match(/^(compass\/design\/[\w.-]+)\/design\.md$/)?.[1];
+      if (!dir) problems.push(`${r.id} is ${r.status} but its design is not a generated design (compass/design/<folder>/design.md with HTML screens, REQ-074) — generate it with compass/design-kit/INSTRUCTIONS.md`);
+      else {
+        const found = designFolderProblems(dir, readDesign);
+        if (found.length) problems.push(`${r.id} is ${r.status} but its design fails the design check (node compass/check-design.mjs ${dir}): ${found.slice(0, 3).join('; ')}${found.length > 3 ? ` … (${found.length} problems)` : ''}`);
+      }
+    }
+    else if (n >= FIGMA_REQUIRED_FROM && n < HTML_DESIGN_FROM && !isBaseline(n) && (r.status === 'In build' || r.status === 'Done') && !figmaFrame(text, spec.designTool)) problems.push(`${r.id} is ${r.status} but ${r.design} links no Figma frame of ${spec.designTool || 'the project Figma file'} (…?node-id=…) — draw it in Figma and get it approved (REQ-057)`);
   }
   return problems;
 }

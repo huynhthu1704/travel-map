@@ -12,6 +12,9 @@ const KIT_JS = '../../design-kit/kit.js';
 // Inline style may only place things (rule 2): no colour, font, shadow or border
 const LAYOUT = /^(margin|padding|gap|row-gap|column-gap|width|height|min-width|max-width|min-height|max-height|flex|flex-[\w-]+|grid|grid-[\w-]+|align-[\w-]+|justify-[\w-]+|place-[\w-]+|order|position|top|left|right|bottom|inset|text-align|overflow|display)(-[\w-]+)?$/;
 const EN_ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
+// Spacing comes from the tokens (rule 2): margin, padding, gap and offsets use var(--spacing-…), 0 or auto
+const SPACING = /^(margin|padding|gap|row-gap|column-gap|inset|top|left|right|bottom)(-[\w-]+)?$/;
+const spacingValue = (v) => v.replace(/!important/, '').replace(/calc\(\s*-1\s*\*\s*var\(--spacing-[\w-]+\)\s*\)|var\(--spacing-[\w-]+\)/g, ' ').trim().split(/\s+/).every((x) => x === '' || /^(0|auto)$/.test(x));
 const VOID = /^(input|br|img|meta|link|hr|source|area|col|wbr)$/;
 // Same in both languages: numbers, dates, placeholders such as [N], emoji and symbols
 const SAME = /^[\s\d.,:/·–\-+%×()[\]N€$₫₩¥#&;]+$|^[\p{Extended_Pictographic}\s️]+$/u;
@@ -46,12 +49,15 @@ export function parseDesign(md) {
 const ATTR = /([^\s"'=<>`/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 export function tokens(html) {
   const out = [];
-  for (const m of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(\/?)([a-zA-Z][\w:-]*)([^>]*?)(\/?)>|<!doctype[^>]*>|([^<]+)|</gi)) {
+  for (const m of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^"'>])*?)(\/?)>|<!doctype[^>]*>|([^<]+)|</gi)) {
     if (m[5] !== undefined) { out.push({ text: m[5] }); continue; }
     if (!m[2]) { if (m[0] === '<') out.push({ text: '<' }); continue; }
-    const attrs = new Map();
-    for (const a of (m[3] || '').matchAll(ATTR)) attrs.set(a[1].toLowerCase(), a[2] ?? a[3] ?? a[4] ?? '');
-    out.push({ tag: m[2].toLowerCase(), close: m[1] === '/', selfClose: m[4] === '/', attrs });
+    const attrs = new Map(); const dup = [];
+    for (const a of (m[3] || '').matchAll(ATTR)) {
+      const n = a[1].toLowerCase();
+      if (attrs.has(n)) dup.push(n); else attrs.set(n, a[2] ?? a[3] ?? a[4] ?? ''); // browsers keep the first
+    }
+    out.push({ dup, tag: m[2].toLowerCase(), close: m[1] === '/', selfClose: m[4] === '/', attrs });
   }
   return out;
 }
@@ -82,6 +88,8 @@ export function screenProblems(name, html) {
   if (scripts.join() !== KIT_JS) add(`may load only ${KIT_JS} (found: ${scripts.join(', ') || 'none'})`);
   for (const t of tags) {
     if (/^(iframe|object|embed|frame|base|form)$/.test(t.tag)) add(`<${t.tag}> is not allowed in a design`);
+    if (t.tag === 'meta' && t.attrs.has('http-equiv')) add('<meta http-equiv> is not allowed in a design');
+    for (const d of t.dup) add(`<${t.tag}> has the attribute ${d} twice`);
     for (const [a, v] of t.attrs) {
       if (/^on/.test(a)) add(`inline event handler ${a}= — designs have no scripts of their own`);
       if (/^(src|srcset|href|poster|data|action|xlink:href)$/.test(a) && t.tag !== 'a' && !(t.tag === 'link' && v === KIT_CSS) && !(t.tag === 'script' && v === KIT_JS) && (EXTERNAL.test(v) || v.includes('..'))) add(`<${t.tag} ${a}="${v.slice(0, 60)}"> loads a file from outside the design folder`);
@@ -123,6 +131,7 @@ export function screenProblems(name, html) {
     else if (style) for (const d of style.split(';').map((s) => s.trim()).filter(Boolean)) {
       const prop = d.slice(0, d.indexOf(':')).trim().toLowerCase();
       if (!LAYOUT.test(prop) || /url\(|expression/i.test(d)) add(`inline style "${d}" — only layout is allowed inline; colours, fonts and borders come from the kit`);
+      else if (SPACING.test(prop) && !spacingValue(d.slice(d.indexOf(':') + 1))) add(`inline style "${d}" — spacing uses the tokens: var(--spacing-…), 0 or auto`);
     }
     if (inSvg) for (const [a, v] of attrs) if (SVG_PAINT.test(a) && !SVG_OK.test(v.trim())) add(`<${tag} ${a}="${v}"> uses a raw colour — icons use currentColor`);
     if (tag === 'svg' && attrs.get('aria-hidden') !== 'true' && !attrs.get('aria-label')) add('an <svg> needs aria-hidden="true" or aria-label');

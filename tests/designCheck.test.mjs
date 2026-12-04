@@ -31,7 +31,7 @@ const HOME = `
     <div class="dk-chips" role="group" aria-label="Chủ đề" data-en-aria-label="Topic">
       <button class="dk-chip" type="button" aria-pressed="true" data-en="Documents">Giấy tờ</button>
     </div>
-    <div class="dk-row" style="gap: 8px">
+    <div class="dk-row" style="gap: var(--spacing-sm)">
       <p class="dk-body dk-grow"><b data-en="Passport">Hộ chiếu</b> <span data-en="valid for 6 months.">còn hạn 6 tháng.</span></p>
       <button class="dk-btn dk-btn--soft dk-btn--sm" type="button" aria-label="Thêm vào checklist" data-en-aria-label="Add to checklist">
         <svg class="dk-icon dk-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 5v14"/></svg>
@@ -107,6 +107,11 @@ test('TC-132: no way around the kit (quotes, letter case, icons, remote files)',
   expectFail(withScreen(`${HOME}<iframe src="https://example.com"></iframe>`), /<iframe> is not allowed/, 'iframe');
   expectFail(withScreen(`${HOME}<p class="dk-body" data-en="" >Chào</p>`), /empty data-en/, 'empty English');
   expectFail(withScreen(`${HOME}<p class="dk-body" data-en="Hi" OnClick="x()">Chào</p>`), /inline event handler onclick/, 'upper-case handler');
+  expectFail(withScreen(`${HOME}<p class="dk-body" data-en="Hi" title="A > B" style="color:red" class="mine">Chào</p>`), /inline style "color:red"/, '> inside a quoted value');
+  expectFail(withScreen(`${HOME}<p class="dk-body" style="color:red" style="margin:0" data-en="Hi">Chào</p>`), /attribute style twice/, 'duplicate attribute');
+  expectFail(withScreen(HOME, { head: '\n  <meta http-equiv="refresh" content="0;url=https://example.com">' }), /http-equiv/, 'redirect');
+  expectFail(withScreen(`${HOME}<div class="dk-stack" style="gap: 13px"></div>`), /spacing uses the tokens/, 'spacing outside the tokens');
+  assert.deepEqual(check(withScreen(`${HOME}<nav class="dk-inline" style="margin: 0 calc(-1 * var(--spacing-lg)); padding-top: var(--spacing-md); width: 100%"><span class="dk-caption" data-en="Profile > Settings">Hồ sơ > Cài đặt</span></nav>`)), [], 'a ">" in a text and token spacing are fine');
   // no false positive: a line break inside a translated text
   assert.deepEqual(check(withScreen(`${HOME}<p class="dk-body" data-en="Line one, line two">Dòng một,<br>dòng hai</p>`)), []);
 });

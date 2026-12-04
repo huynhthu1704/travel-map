@@ -47,7 +47,7 @@ Each screen file:
 2. **Kit and tokens only.** Only `kit.css` and `kit.js` are loaded; no `<style>` block, no other stylesheet or
    script, no colour, font or shadow in a `style=""` attribute. Inline `style` is allowed only for layout
    (`margin`, `padding`, `gap`, `width`, `height`, `flex`, `grid`, `align-…`, `justify-…`, `position`, `top/left/right/bottom`,
-   `text-align`). Need a new building block? Add it to `kit.css` and `kit.html` in its own reviewed change.
+   `text-align`); spacing (`margin`, `padding`, `gap`, offsets) uses `var(--spacing-…)`, `0` or `auto`. Need a new building block? Add it to `kit.css` and `kit.html` in its own reviewed change.
 3. **VI and EN.** Every visible text is Vietnamese (the default) with the English in `data-en` on the same element:
    `<button class="dk-btn dk-btn--primary" data-en="Add">Thêm</button>`. Same for `aria-label` → `data-en-aria-label`
    `placeholder` → `data-en-placeholder`, `title` → `data-en-title` and `alt` → `data-en-alt` (every `<img>` has

@@ -74,6 +74,11 @@ _Generated from `spec.json`. REQ-101 and up are the baseline (features built bef
 | REQ-074 | Designs no longer need Figma for new requirements | — | Must | Approved | TC-133 |
 | REQ-075 | Generate a design in a Claude session (route B) | — | Must | Approved | TC-134 |
 | REQ-076 | Generate a design from the portal (route A) | — | Should | Approved | TC-135 |
+| REQ-077 | Vietnam view of the map with its 34 provinces and cities | — | Must | Draft | TC-137, TC-138 |
+| REQ-078 | Provinces I have been to are highlighted automatically | — | Must | Draft | TC-136, TC-137 |
+| REQ-079 | Count of provinces visited, "N/34", with a progress bar | — | Must | Draft | TC-136, TC-137 |
+| REQ-080 | Share my provinces map as an image card | — | Should | Draft | TC-139 |
+| REQ-081 | Admin sees how often the Vietnam view is opened and the card shared | — | Could | Draft | TC-140 |
 | REQ-101 | Sign in with Google | — | Must | Done | TC-101 |
 | REQ-102 | Consent, privacy policy and terms | — | Must | Done | TC-101 |
 | REQ-103 | Download my data and delete my account | — | Must | Done | TC-101 |
@@ -829,6 +834,64 @@ Design: none: process change, no app screens
 - Given a design made by the portal and one made in a Claude session for the same requirement · When both are checked · Then both pass the same design check and record which route made them
 - Given the Action has opened the design pull request · When I open the requirement in the portal · Then the portal shows its screens and screenshots, and I approve the design there or in the pull request
 - Given the Anthropic API key · When the generator runs · Then the key is read from a secret, never written to the repo or to a log
+
+## REQ-077 — Vietnam view of the map with its 34 provinces and cities
+
+As a traveller, I want to switch the map to a Vietnam view that shows its 34 provinces and cities, so that I can see my travels in Vietnam province by province.
+
+Intent: [compass/intent/2026-12-04-vietnam-provinces-map.md](../compass/intent/2026-12-04-vietnam-provinces-map.md)
+
+- Given the vnProvinces feature is on for me · When I open the map · Then I can switch between the World view and the Vietnam view, and back
+- Given the vnProvinces feature is off for me · When I open the map · Then no Vietnam view is offered and the map works as today
+- Given I open the Vietnam view · When the map is shown · Then it shows the 34 provincial-level units valid since 1 July 2025, each with its name in my language (VI or EN)
+- Given I open the Vietnam view · When the map is shown · Then the Hoàng Sa and Trường Sa archipelagos are shown as Vietnamese territory, as part of Đà Nẵng and Khánh Hòa
+- Given I open the Vietnam view · When the map is shown · Then it shows the credit for the boundary data that its licence requires
+- Given I have not opened the Vietnam view in this visit · When the app loads · Then the province boundary data is not downloaded
+- Given the province boundary data cannot be loaded (for example offline) · When I open the Vietnam view · Then I see a message in my language with a Retry button, and the World view still works
+
+## REQ-078 — Provinces I have been to are highlighted automatically
+
+As a traveller, I want the provinces where I have visited places or check-ins to be highlighted automatically, so that I see my progress without ticking provinces by hand.
+
+Intent: [compass/intent/2026-12-04-vietnam-provinces-map.md](../compass/intent/2026-12-04-vietnam-provinces-map.md)
+
+- Given I have a place marked visited, or a check-in, whose location is inside a province · When I open the Vietnam view · Then that province is highlighted
+- Given my only places in a province are on my wishlist · When I open the Vietnam view · Then that province is not highlighted
+- Given I delete, or change to wishlist, the last visited place or check-in in a province · When I look at the Vietnam view · Then that province is no longer highlighted
+- Given a visited place on an island or the coast of a province (for example Phú Quốc, Côn Đảo or a beach) that lies just outside the drawn boundary · When the provinces are worked out · Then it counts for the province it belongs to
+- Given a visited place outside Vietnam · When the provinces are worked out · Then it counts for no province
+- Given I use the app without signing in (demo mode) · When I open the Vietnam view · Then the highlighted provinces come from the places saved on this device
+
+## REQ-079 — Count of provinces visited, "N/34", with a progress bar
+
+As a traveller, I want to see how many of the 34 provinces I have been to, so that I can track my goal of visiting them all.
+
+Intent: [compass/intent/2026-12-04-vietnam-provinces-map.md](../compass/intent/2026-12-04-vietnam-provinces-map.md)
+
+- Given I have visited places in 18 provinces · When I open the Vietnam view · Then I see "18/34 tỉnh thành" in Vietnamese or "18/34 provinces" in English and a progress bar filled to 18 of 34
+- Given I have several visited places in the same province · When the count is worked out · Then that province counts once
+- Given I have visited places in no province · When I open the Vietnam view · Then I see 0/34 and a short line in my language that tells me how to add the places I have been to
+- Given I have visited places in all 34 provinces · When I open the Vietnam view · Then I see 34/34 and a congratulation message
+
+## REQ-080 — Share my provinces map as an image card
+
+As a traveller, I want to share my provinces map and count as an image, so that I can show friends how much of Vietnam I have seen and they can find Bee There.
+
+Intent: [compass/intent/2026-12-04-vietnam-provinces-map.md](../compass/intent/2026-12-04-vietnam-provinces-map.md)
+
+- Given I have been to at least one province · When I tap Share in the Vietnam view · Then an image card in the Bee There style is made with my highlighted map, "N/34" and the address beetheremap.com
+- Given the card is made · When I choose to share it · Then I can download it or send it with the device share menu, and the shared text includes the link https://beetheremap.com
+- Given the card is made · When I look at it · Then it shows no place names, photos or dates
+- Given I have been to no province · When I open the Vietnam view · Then Share is not offered
+
+## REQ-081 — Admin sees how often the Vietnam view is opened and the card shared
+
+As the Product Owner, I want to see how many users open the Vietnam view and share the provinces card, so that I can judge whether the feature is used before deciding on follow-ups.
+
+Intent: [compass/intent/2026-12-04-vietnam-provinces-map.md](../compass/intent/2026-12-04-vietnam-provinces-map.md)
+
+- Given users opened the Vietnam view or shared the card · When an admin opens Admin insights · Then they see, per month, the number of users who opened the Vietnam view and the number of cards shared
+- Given the counts are shown · When an admin looks at them · Then no names, e-mail addresses or places of individual users are shown
 
 ## REQ-101 — Sign in with Google
 

@@ -2144,6 +2144,84 @@
       ],
       "source": "Requested by the Product Owner on 2026-12-03 in chat (designs without Figma, same result from the portal or a Claude session) — issue #160",
       "design": "none: process change, no app screens"
+    },
+    {
+      "id": "REQ-077",
+      "title": "Vietnam view of the map with its 34 provinces and cities",
+      "priority": "Must",
+      "status": "Draft",
+      "intent": "compass/intent/2026-12-04-vietnam-provinces-map.md",
+      "story": "As a traveller, I want to switch the map to a Vietnam view that shows its 34 provinces and cities, so that I can see my travels in Vietnam province by province.",
+      "ac": [
+        "Given the vnProvinces feature is on for me\nWhen I open the map\nThen I can switch between the World view and the Vietnam view, and back",
+        "Given the vnProvinces feature is off for me\nWhen I open the map\nThen no Vietnam view is offered and the map works as today",
+        "Given I open the Vietnam view\nWhen the map is shown\nThen it shows the 34 provincial-level units valid since 1 July 2025, each with its name in my language (VI or EN)",
+        "Given I open the Vietnam view\nWhen the map is shown\nThen the Hoàng Sa and Trường Sa archipelagos are shown as Vietnamese territory, as part of Đà Nẵng and Khánh Hòa",
+        "Given I open the Vietnam view\nWhen the map is shown\nThen it shows the credit for the boundary data that its licence requires",
+        "Given I have not opened the Vietnam view in this visit\nWhen the app loads\nThen the province boundary data is not downloaded",
+        "Given the province boundary data cannot be loaded (for example offline)\nWhen I open the Vietnam view\nThen I see a message in my language with a Retry button, and the World view still works"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-04 in chat (market research for features that attract more users → idea 3, Vietnam provinces map; \"34 only\")"
+    },
+    {
+      "id": "REQ-078",
+      "title": "Provinces I have been to are highlighted automatically",
+      "priority": "Must",
+      "status": "Draft",
+      "intent": "compass/intent/2026-12-04-vietnam-provinces-map.md",
+      "story": "As a traveller, I want the provinces where I have visited places or check-ins to be highlighted automatically, so that I see my progress without ticking provinces by hand.",
+      "ac": [
+        "Given I have a place marked visited, or a check-in, whose location is inside a province\nWhen I open the Vietnam view\nThen that province is highlighted",
+        "Given my only places in a province are on my wishlist\nWhen I open the Vietnam view\nThen that province is not highlighted",
+        "Given I delete, or change to wishlist, the last visited place or check-in in a province\nWhen I look at the Vietnam view\nThen that province is no longer highlighted",
+        "Given a visited place on an island or the coast of a province (for example Phú Quốc, Côn Đảo or a beach) that lies just outside the drawn boundary\nWhen the provinces are worked out\nThen it counts for the province it belongs to",
+        "Given a visited place outside Vietnam\nWhen the provinces are worked out\nThen it counts for no province",
+        "Given I use the app without signing in (demo mode)\nWhen I open the Vietnam view\nThen the highlighted provinces come from the places saved on this device"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-04 in chat (market research for features that attract more users → idea 3, Vietnam provinces map; \"34 only\")"
+    },
+    {
+      "id": "REQ-079",
+      "title": "Count of provinces visited, \"N/34\", with a progress bar",
+      "priority": "Must",
+      "status": "Draft",
+      "intent": "compass/intent/2026-12-04-vietnam-provinces-map.md",
+      "story": "As a traveller, I want to see how many of the 34 provinces I have been to, so that I can track my goal of visiting them all.",
+      "ac": [
+        "Given I have visited places in 18 provinces\nWhen I open the Vietnam view\nThen I see \"18/34 tỉnh thành\" in Vietnamese or \"18/34 provinces\" in English and a progress bar filled to 18 of 34",
+        "Given I have several visited places in the same province\nWhen the count is worked out\nThen that province counts once",
+        "Given I have visited places in no province\nWhen I open the Vietnam view\nThen I see 0/34 and a short line in my language that tells me how to add the places I have been to",
+        "Given I have visited places in all 34 provinces\nWhen I open the Vietnam view\nThen I see 34/34 and a congratulation message"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-04 in chat (market research for features that attract more users → idea 3, Vietnam provinces map; \"34 only\")"
+    },
+    {
+      "id": "REQ-080",
+      "title": "Share my provinces map as an image card",
+      "priority": "Should",
+      "status": "Draft",
+      "intent": "compass/intent/2026-12-04-vietnam-provinces-map.md",
+      "story": "As a traveller, I want to share my provinces map and count as an image, so that I can show friends how much of Vietnam I have seen and they can find Bee There.",
+      "ac": [
+        "Given I have been to at least one province\nWhen I tap Share in the Vietnam view\nThen an image card in the Bee There style is made with my highlighted map, \"N/34\" and the address beetheremap.com",
+        "Given the card is made\nWhen I choose to share it\nThen I can download it or send it with the device share menu, and the shared text includes the link https://beetheremap.com",
+        "Given the card is made\nWhen I look at it\nThen it shows no place names, photos or dates",
+        "Given I have been to no province\nWhen I open the Vietnam view\nThen Share is not offered"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-04 in chat (market research for features that attract more users → idea 3, Vietnam provinces map; \"34 only\")"
+    },
+    {
+      "id": "REQ-081",
+      "title": "Admin sees how often the Vietnam view is opened and the card shared",
+      "priority": "Could",
+      "status": "Draft",
+      "intent": "compass/intent/2026-12-04-vietnam-provinces-map.md",
+      "story": "As the Product Owner, I want to see how many users open the Vietnam view and share the provinces card, so that I can judge whether the feature is used before deciding on follow-ups.",
+      "ac": [
+        "Given users opened the Vietnam view or shared the card\nWhen an admin opens Admin insights\nThen they see, per month, the number of users who opened the Vietnam view and the number of cards shared",
+        "Given the counts are shown\nWhen an admin looks at them\nThen no names, e-mail addresses or places of individual users are shown"
+      ],
+      "source": "Requested by the Product Owner on 2026-12-04 in chat (market research for features that attract more users → idea 3, Vietnam provinces map; \"34 only\")"
     }
   ],
   "tests": [
@@ -3275,6 +3353,57 @@
       "title": "Generator script reads the key from a secret, uses INSTRUCTIONS.md and the kit, and its output passes the same design check (route A)",
       "reqIds": [
         "REQ-076"
+      ],
+      "type": "automated",
+      "status": "Not run"
+    },
+    {
+      "id": "TC-136",
+      "title": "Province lookup: point inside a province, island/coast place counted for its province, place abroad counted for none, Hoàng Sa → Đà Nẵng and Trường Sa → Khánh Hòa, wishlist ignored, each province counted once",
+      "reqIds": [
+        "REQ-078",
+        "REQ-079"
+      ],
+      "type": "automated",
+      "status": "Not run",
+      "file": "tests/vnProvinces.test.mjs"
+    },
+    {
+      "id": "TC-137",
+      "title": "Vietnam view: hidden when the vnProvinces flag is off; switch World ⇄ Vietnam; 34 provinces with VI/EN names and data credit; seeded visited places highlighted and \"N/34\" shown; wishlist-only province not highlighted; 0/34 hint; load error shows Retry",
+      "reqIds": [
+        "REQ-077",
+        "REQ-078",
+        "REQ-079"
+      ],
+      "type": "automated",
+      "status": "Not run",
+      "file": "e2e/vnProvinces.spec.mjs"
+    },
+    {
+      "id": "TC-138",
+      "title": "Boundary data check: 34 units named as in the 2025 resolution, Hoàng Sa and Trường Sa present, licence allows use and the credit text matches it, boundary file loaded only when the Vietnam view opens",
+      "reqIds": [
+        "REQ-077"
+      ],
+      "type": "manual",
+      "status": "Not run"
+    },
+    {
+      "id": "TC-139",
+      "title": "Share card: shows map, \"N/34\" and beetheremap.com, no place names, photos or dates; share text has the link; Share hidden at 0/34",
+      "reqIds": [
+        "REQ-080"
+      ],
+      "type": "automated",
+      "status": "Not run",
+      "file": "e2e/vnProvinces.spec.mjs"
+    },
+    {
+      "id": "TC-140",
+      "title": "Admin insights: monthly counts of users opening the Vietnam view and cards shared, without personal data",
+      "reqIds": [
+        "REQ-081"
       ],
       "type": "automated",
       "status": "Not run"

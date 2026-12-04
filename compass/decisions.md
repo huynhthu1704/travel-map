@@ -29,6 +29,7 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 | ADR-023 | 2026-11-26 | Push notifications are sent by a free Cloudflare Worker | Accepted | REQ-062, REQ-063 |
 | ADR-024 | 2026-12-03 | Restore the full spec after the portal overwrite; portal requirements renumbered | Accepted | REQ-047, REQ-025, REQ-064, REQ-065, REQ-066, REQ-067, REQ-068, REQ-069, REQ-070 |
 | ADR-025 | 2026-12-03 | Designs without Figma from REQ-064 on, one generator for the portal and Claude sessions | Accepted | REQ-072, REQ-073, REQ-074, REQ-075, REQ-076, REQ-057, REQ-061 |
+| ADR-026 | 2026-11-27 | The deploy rollback pages through recent deploy runs | Accepted | REQ-034 |
 
 ## ADR-001 — Static site on GitHub Pages with Firebase on the free Spark plan
 
@@ -279,3 +280,13 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 **Decision.** The Product Owner chose in chat (2026-12-03) to generate designs as 360 px HTML screens built from a shared kit on the brand tokens, from both the portal (route A) and Claude sessions (route B), with the same result. Both routes follow compass/design-kit/INSTRUCTIONS.md; there is one generator: the portal starts a GitHub Action in this repo that runs it, and the portal shows the screens of the pull request it opens. One automatic design check runs on every design. The new library @anthropic-ai/sdk for route A was approved. The Figma rules (REQ-057, REQ-061) apply only to requirements before REQ-064.
 
 **Consequences.** No Figma connector is needed for new designs; earlier Figma designs stay as they are. Route A is paid per use with an Anthropic API key stored as a GitHub secret (about $0.40–0.70 per feature); route B runs on the Product Owner's Claude plan. A change to the instructions or kit changes both routes at once and is reviewed like code.
+
+## ADR-026 — The deploy rollback pages through recent deploy runs
+
+**Status:** Accepted · **Date:** 2026-11-27 · **Requirements:** REQ-034
+
+**Context.** Since REQ-058, skipped automatic deploys end as successful runs. The rollback only looked at the 20 newest successful Compass Deploy runs, so after many quick merges it could find no good version and only opened a bug (issue #110).
+
+**Decision.** The rollback reads successful Compass Deploy runs 100 per page, up to 5 pages, newest first, and redeploys the first commit (other than the failed one) whose smoke test passed. The Product Owner approved changing the protected workflow in chat on 2026-11-27.
+
+**Consequences.** A rollback can make more GitHub API calls (one per skipped run it passes); the 5-page cap keeps the worst case at about 505 calls, under the workflow token limit. If no good run is found in 500 runs it still opens a bug and a manual redeploy is needed.

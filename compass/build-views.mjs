@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { designFolderProblems } from './check-design.mjs';
+import { designFolderProblems, parseDesign } from './check-design.mjs';
 
 const dir = new URL('./', import.meta.url);
 const read = (f) => (existsSync(new URL(f, dir)) ? readFileSync(new URL(f, dir), 'utf8') : '');
@@ -182,6 +182,7 @@ export function designProblems(spec, readDesign) {
     else if (n >= HTML_DESIGN_FROM && !isBaseline(n) && (r.status === 'In build' || r.status === 'Done')) {
       const dir = r.design.match(/^(compass\/design\/[\w.-]+)\/design\.md$/)?.[1];
       if (!dir) problems.push(`${r.id} is ${r.status} but its design is not a generated design (compass/design/<folder>/design.md with HTML screens, REQ-074) — generate it with compass/design-kit/INSTRUCTIONS.md`);
+      else if (!parseDesign(text).reqs.includes(r.id)) problems.push(`${r.design} does not list ${r.id} on its "Requirements:" line, so the design check cannot hold it to a screen (REQ-074)`);
       else {
         const found = designFolderProblems(dir, readDesign);
         if (found.length) problems.push(`${r.id} is ${r.status} but its design fails the design check (node compass/check-design.mjs ${dir}): ${found.slice(0, 3).join('; ')}${found.length > 3 ? ` … (${found.length} problems)` : ''}`);

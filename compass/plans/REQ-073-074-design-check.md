@@ -16,7 +16,8 @@ Design: none: process change, no app screens
   screenshot spec exists) and TC-133 (check-spec with and without Figma, before and from REQ-064)
 - `e2e/designScreens.spec.mjs` — 360 × 780 screenshot of every screen (VI + EN) and the kit gallery, attached to
   the Playwright report CI keeps with each run (no workflow change)
-- `compass/evals/cases.json` — EV-036 keeps proving the Figma rule (moved from REQ-990 to REQ-060); EV-041/042 new
+- `compass/evals/cases.json` — EV-036 retired with Christine's approval (2026-12-04) and replaced by EV-043 (same Figma
+  rule at REQ-060); EV-041/042 new for the HTML rule
 - `compass/design-kit/INSTRUCTIONS.md`, `kit.js` (`data-en-alt`), `kit.css` (no page padding around a single screen)
 - `compass/design/README.md`, `compass/agent-knowledge.md` — the new flow; Figma only before REQ-064
 

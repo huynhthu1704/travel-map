@@ -93,6 +93,24 @@ test('TC-132: only the kit and the brand tokens', () => {
   expectFail(withScreen(`${HOME}<button class="dk-btn" type="button" onclick="x()" data-en="Go">Đi</button>`), /inline event handler/, 'own script');
 });
 
+test('TC-132: no way around the kit (quotes, letter case, icons, remote files)', () => {
+  expectFail(withScreen(`${HOME}<p class='big' data-en='Hi'>Chào</p>`), /class "big" is not in the kit/, 'single-quoted class');
+  expectFail(withScreen(`${HOME}<p class="dk-body" style='color:red' data-en="Hi">Chào</p>`), /inline style "color:red"/, 'single-quoted style');
+  expectFail(withScreen(`${HOME}<p class=dk-body style=color:red data-en=Hi>Chào</p>`), /inline style "color:red"/, 'unquoted style');
+  expectFail(withScreen(HOME, { head: '\n  <SCRIPT src="https://example.com/x.js"></SCRIPT>' }), /may load only \.\.\/\.\.\/design-kit\/kit\.js/, 'upper-case script');
+  expectFail(withScreen(HOME, { head: '\n  <LINK rel="stylesheet" href="https://example.com/x.css">' }), /may load only \.\.\/\.\.\/design-kit\/kit\.css/, 'upper-case link');
+  expectFail(withScreen(HOME, { head: '\n  <STYLE>p{color:red}</STYLE>' }), /<style> block/, 'upper-case style');
+  expectFail(withScreen(`${HOME}<svg viewBox="0 0 2 2" fill="red" aria-hidden="true"><path d="M0 0"/></svg>`), /fill="red"> uses a raw colour/, 'named colour on svg');
+  expectFail(withScreen(`${HOME}<svg viewBox="0 0 2 2" style="color:red" aria-hidden="true"><path d="M0 0"/></svg>`), /style attribute — icons use currentColor/, 'style on svg');
+  expectFail(withScreen(`${HOME}<svg class="mine" viewBox="0 0 2 2" aria-hidden="true"><path d="M0 0"/></svg>`), /class "mine" is not in the kit/, 'own class on svg');
+  expectFail(withScreen(`${HOME}<img src="https://example.com/x.png" alt="" data-en-alt="">`), /loads a file from outside/, 'remote image');
+  expectFail(withScreen(`${HOME}<iframe src="https://example.com"></iframe>`), /<iframe> is not allowed/, 'iframe');
+  expectFail(withScreen(`${HOME}<p class="dk-body" data-en="" >Chào</p>`), /empty data-en/, 'empty English');
+  expectFail(withScreen(`${HOME}<p class="dk-body" data-en="Hi" OnClick="x()">Chào</p>`), /inline event handler onclick/, 'upper-case handler');
+  // no false positive: a line break inside a translated text
+  assert.deepEqual(check(withScreen(`${HOME}<p class="dk-body" data-en="Line one, line two">Dòng một,<br>dòng hai</p>`)), []);
+});
+
 test('TC-132: every text in VI and EN, every control named', () => {
   expectFail(withScreen(`${HOME}<p class="dk-body">Chưa thêm được.</p>`), /"Chưa thêm được\." has no data-en/, 'text without English');
   expectFail(withScreen(`${HOME}<p class="dk-body"><b data-en="Not added.">Chưa thêm.</b> Thử lại</p>`), /"Thử lại" has no data-en/, 'text after a closing tag');
@@ -136,6 +154,9 @@ test('TC-133: from REQ-064 on an approved HTML design replaces the Figma frame; 
   const problems = (reqs) => designProblems(spec(reqs), (p) => files[p] ?? null);
   assert.deepEqual(problems([{ id: 'REQ-070', status: 'In build', design: `${DIR}/design.md` }]), [], 'HTML design, no Figma frame needed');
   assert.match(problems([{ id: 'REQ-070', status: 'In build', design: 'compass/design/old.md' }])[0], /not a generated design/, 'REQ-064+ needs the HTML design');
+  assert.match(problems([{ id: 'REQ-072', status: 'In build', design: `${DIR}/design.md` }])[0], /does not mention REQ-072/, 'not in the design at all');
+  const notesOnly = { ...files, [`${DIR}/design.md`]: files[`${DIR}/design.md`] + '\nREQ-073 comes later.\n' };
+  assert.match(designProblems(spec([{ id: 'REQ-073', status: 'In build', design: `${DIR}/design.md` }]), (p) => notesOnly[p] ?? null)[0], /does not list REQ-073 on its "Requirements:" line/, 'mentioned only in the notes');
   assert.match(problems([{ id: 'REQ-060', status: 'In build', design: 'compass/design/old.md' }])[0], /links no Figma frame/, 'before REQ-064 the Figma rule stays');
   assert.deepEqual(problems([{ id: 'REQ-070', status: 'Approved', design: `${DIR}/design.md` }]), [], 'not in build yet: no check');
   files[`${DIR}/SCR-1-guide.html`] = files[`${DIR}/SCR-1-guide.html`].replace(' data-en="Documents"', '');

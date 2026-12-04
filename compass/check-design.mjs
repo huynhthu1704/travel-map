@@ -3,7 +3,7 @@
 // The rules are those of compass/design-kit/INSTRUCTIONS.md. Run: node compass/check-design.mjs [design folder…]
 // Without arguments it checks every compass/design/<folder>/design.md. npm test runs it (tests/designCheck.test.mjs).
 import { readFileSync, readdirSync, existsSync, statSync, realpathSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -39,77 +39,109 @@ export function parseDesign(md) {
     instructions: md.match(/^Instructions:\s*[0-9a-f]{7,40}\b/m) != null };
 }
 
-const attr = (attrs, name) => attrs.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1];
-const meta = (html, name) => html.match(new RegExp(`<meta name="${name}" content="([^"]*)"`))?.[1];
+/**
+ * Tokenize HTML into tags (lower-case names, attributes in a Map with lower-case names; single, double or no quotes)
+ * and text. Comments are dropped. Strict on purpose: anything the check cannot read counts against the design.
+ */
+const ATTR = /([^\s"'=<>`/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+export function tokens(html) {
+  const out = [];
+  for (const m of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(\/?)([a-zA-Z][\w:-]*)([^>]*?)(\/?)>|<!doctype[^>]*>|([^<]+)|</gi)) {
+    if (m[5] !== undefined) { out.push({ text: m[5] }); continue; }
+    if (!m[2]) { if (m[0] === '<') out.push({ text: '<' }); continue; }
+    const attrs = new Map();
+    for (const a of (m[3] || '').matchAll(ATTR)) attrs.set(a[1].toLowerCase(), a[2] ?? a[3] ?? a[4] ?? '');
+    out.push({ tag: m[2].toLowerCase(), close: m[1] === '/', selfClose: m[4] === '/', attrs });
+  }
+  return out;
+}
+
+const SVG_PAINT = /^(fill|stroke|color|stop-color|flood-color|lighting-color)$/;
+const SVG_OK = /^(none|currentcolor|transparent)$/i;
+const EXTERNAL = /^([a-z][\w+.-]*:|\/\/)/i; // http:, https:, data:, javascript:, //host …
 
 /** Problems in one screen file (rules 2–4 and 6 of INSTRUCTIONS.md). */
 export function screenProblems(name, html) {
   const p = [];
   const add = (msg) => p.push(`${name}: ${msg}`);
+  const toks = tokens(html);
+  const tags = toks.filter((t) => t.tag && !t.close);
+  const metaOf = (n) => tags.find((t) => t.tag === 'meta' && t.attrs.get('name') === n)?.attrs.get('content');
   if (!/^<!doctype html>/i.test(html.trim())) add('must start with <!doctype html>');
-  if (!/<html lang="vi">/.test(html)) add('needs <html lang="vi"> (Vietnamese is the default)');
-  if (!/<meta name="viewport" content="width=360">/.test(html)) add('needs <meta name="viewport" content="width=360">');
-  if (!/^SCR-\d+$/.test(meta(html, 'dk-screen') || '')) add('needs <meta name="dk-screen" content="SCR-n">');
-  if (!/REQ-\d+/.test(meta(html, 'dk-reqs') || '')) add('needs <meta name="dk-reqs" content="REQ-…">');
-  if (!/^[a-z][\w-]*$/.test(meta(html, 'dk-state') || '')) add('needs <meta name="dk-state" content="default|empty|error|…">');
-  if (/<style\b/i.test(html)) add('has a <style> block — use kit classes (add a missing block to kit.css in its own change)');
-  const links = [...html.matchAll(/<link\b([^>]*)>/g)].map((m) => attr(m[1], 'href'));
-  if (links.join() !== KIT_CSS) add(`may load only ${KIT_CSS} (found: ${links.join(', ') || 'none'})`);
-  const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => attr(m[1], 'src') || 'inline script');
-  if (scripts.join() !== KIT_JS) add(`may load only ${KIT_JS} (found: ${scripts.join(', ') || 'none'})`);
-  if (/\son[a-z]+="/i.test(html)) add('has an inline event handler (on…=) — designs have no scripts of their own');
+  if (tags.find((t) => t.tag === 'html')?.attrs.get('lang') !== 'vi') add('needs <html lang="vi"> (Vietnamese is the default)');
+  if (metaOf('viewport') !== 'width=360') add('needs <meta name="viewport" content="width=360">');
+  if (!/^SCR-\d+$/.test(metaOf('dk-screen') || '')) add('needs <meta name="dk-screen" content="SCR-n">');
+  if (!/REQ-\d+/.test(metaOf('dk-reqs') || '')) add('needs <meta name="dk-reqs" content="REQ-…">');
+  if (!/^[a-z][\w-]*$/.test(metaOf('dk-state') || '')) add('needs <meta name="dk-state" content="default|empty|error|…">');
 
-  const body = html.slice(html.search(/<body\b/)).replace(/<!--[\s\S]*?-->/g, '').replace(/<svg\b[\s\S]*?<\/svg>/g, (svg) => {
-    // decorative icons are hidden; an icon with meaning needs a name in both languages
-    if (!/aria-hidden="true"/.test(svg) && !/aria-label="/.test(svg)) add('an <svg> needs aria-hidden="true" or aria-label');
-    if (/fill="#|stroke="#|fill="rgb|stroke="rgb/.test(svg)) add('an <svg> uses a raw colour — use currentColor');
-    return '<svg-icon></svg-icon>';
-  });
-  if ((body.match(/class="[^"]*\bdk-screen\b/g) || []).length !== 1) add('needs exactly one element with class dk-screen');
+  // Rule 2: only the kit is loaded — no own styles, scripts, frames or remote files
+  if (tags.some((t) => t.tag === 'style')) add('has a <style> block — use kit classes (add a missing block to kit.css in its own change)');
+  const links = tags.filter((t) => t.tag === 'link').map((t) => t.attrs.get('href') ?? '(no href)');
+  if (links.join() !== KIT_CSS) add(`may load only ${KIT_CSS} (found: ${links.join(', ') || 'none'})`);
+  const scripts = tags.filter((t) => t.tag === 'script').map((t) => t.attrs.get('src') ?? 'inline script');
+  if (scripts.join() !== KIT_JS) add(`may load only ${KIT_JS} (found: ${scripts.join(', ') || 'none'})`);
+  for (const t of tags) {
+    if (/^(iframe|object|embed|frame|base|form)$/.test(t.tag)) add(`<${t.tag}> is not allowed in a design`);
+    for (const [a, v] of t.attrs) {
+      if (/^on/.test(a)) add(`inline event handler ${a}= — designs have no scripts of their own`);
+      if (/^(src|srcset|href|poster|data|action|xlink:href)$/.test(a) && t.tag !== 'a' && !(t.tag === 'link' && v === KIT_CSS) && !(t.tag === 'script' && v === KIT_JS) && (EXTERNAL.test(v) || v.includes('..'))) add(`<${t.tag} ${a}="${v.slice(0, 60)}"> loads a file from outside the design folder`);
+      if (t.tag === 'a' && a === 'href' && !/^#/.test(v)) add(`<a href="${v.slice(0, 60)}"> — links in a design point to "#"`);
+    }
+  }
+
+  const start = toks.findIndex((t) => t.tag === 'body' && !t.close);
+  if (start < 0) { add('has no <body>'); return [...new Set(p)]; }
+  const body = toks.slice(start + 1);
+  if (body.filter((t) => t.tag && !t.close && (t.attrs.get('class') || '').split(/\s+/).includes('dk-screen')).length !== 1) add('needs exactly one element with class dk-screen');
 
   const kit = kitClassNames();
-  const missing = []; const stack = [];
-  for (const m of body.matchAll(/<(\/?)([a-z][\w-]*)((?:\s[^>]*)?)>|([^<]+)/g)) {
-    if (m[4] !== undefined) {
-      const text = m[4].replace(/&nbsp;/g, ' ').trim(); const el = stack.at(-1);
-      if (!text || !el || SAME.test(text)) continue;
-      if (attr(el.attrs, 'data-en') == null && !/\sdata-same(\s|>|$|=)/.test(el.attrs)) missing.push(text);
+  const ids = new Set(); const labelFor = new Set();
+  for (const t of body) if (t.tag && !t.close) { if (t.attrs.has('id')) ids.add(t.attrs.get('id')); if (t.tag === 'label' && t.attrs.get('for')) labelFor.add(t.attrs.get('for')); }
+  const missing = []; const stack = []; // open elements; each keeps whether it holds text, for the name checks
+  const closeEl = (el) => {
+    if (/^(button|a)$/.test(el.tag) && !el.named && !el.attrs.get('aria-label') && !el.attrs.get('aria-labelledby')) add(`a <${el.tag}> has no name — give an icon-only control aria-label`);
+  };
+  for (const t of body) {
+    if (t.text !== undefined) {
+      const text = t.text.replace(/&nbsp;/g, ' ').trim(); const el = stack.at(-1);
+      if (!text || !el) continue;
+      for (const e of stack) e.named = true;
+      if (SAME.test(text) || el.inSvg && el.tag !== 'text' && el.tag !== 'title') continue;
+      const en = el.attrs.get('data-en');
+      if (!(en && en.trim()) && !el.attrs.has('data-same')) missing.push(text);
       continue;
     }
-    const [, close, tag, attrs] = m;
-    if (close) { while (stack.length && stack.pop().tag !== tag); continue; }
+    const { tag, attrs } = t;
+    if (t.close) { while (stack.length) { const el = stack.pop(); closeEl(el); if (el.tag === tag) break; } continue; }
     const parent = stack.at(-1);
-    if (parent && attr(parent.attrs, 'data-en') != null) add(`<${tag}> inside an element with data-en — English replaces the whole content; put data-en on the innermost text element`);
-    for (const c of (attr(attrs, 'class') || '').split(/\s+/).filter(Boolean)) if (!kit.has(c)) add(`class "${c}" is not in the kit`);
-    const style = attr(attrs, 'style');
-    if (style) for (const d of style.split(';').map((s) => s.trim()).filter(Boolean)) {
+    const inSvg = tag === 'svg' || !!parent?.inSvg;
+    if (parent && parent.attrs.has('data-en') && tag !== 'br') add(`<${tag}> inside an element with data-en — English replaces the whole content; put data-en on the innermost text element`);
+    if (attrs.has('data-en') && !attrs.get('data-en').trim()) add(`<${tag}> has an empty data-en`);
+    for (const c of (attrs.get('class') || '').split(/\s+/).filter(Boolean)) if (!kit.has(c)) add(`class "${c}" is not in the kit`);
+    const style = attrs.get('style');
+    if (style != null && inSvg) add(`<${tag}> in an icon has a style attribute — icons use currentColor`);
+    else if (style) for (const d of style.split(';').map((s) => s.trim()).filter(Boolean)) {
       const prop = d.slice(0, d.indexOf(':')).trim().toLowerCase();
-      if (!LAYOUT.test(prop)) add(`inline style "${d}" — only layout is allowed inline; colours, fonts and borders come from the kit`);
+      if (!LAYOUT.test(prop) || /url\(|expression/i.test(d)) add(`inline style "${d}" — only layout is allowed inline; colours, fonts and borders come from the kit`);
     }
-    for (const a of EN_ATTRS) if (attr(attrs, a) && attr(attrs, `data-en-${a}`) == null) add(`${a}="${attr(attrs, a)}" has no data-en-${a}`);
-    if (tag === 'img' && attr(attrs, 'alt') == null) add('an <img> needs alt (alt="" when decorative)');
-    if (!VOID.test(tag) && tag !== 'svg-icon') stack.push({ tag, attrs });
+    if (inSvg) for (const [a, v] of attrs) if (SVG_PAINT.test(a) && !SVG_OK.test(v.trim())) add(`<${tag} ${a}="${v}"> uses a raw colour — icons use currentColor`);
+    if (tag === 'svg' && attrs.get('aria-hidden') !== 'true' && !attrs.get('aria-label')) add('an <svg> needs aria-hidden="true" or aria-label');
+    for (const a of EN_ATTRS) if (attrs.get(a) && !(attrs.get(`data-en-${a}`) || '').trim()) add(`${a}="${attrs.get(a)}" has no data-en-${a}`);
+    if (tag === 'img' && !attrs.has('alt')) add('an <img> needs alt (alt="" when decorative)');
+    if (/^(input|select|textarea)$/.test(tag) && attrs.get('type') !== 'hidden' && !attrs.get('aria-label') && !attrs.get('aria-labelledby') && !(attrs.get('id') && labelFor.has(attrs.get('id')))) add(`<${tag}> has no name (label for=, aria-label or aria-labelledby)`);
+    const role = attrs.get('role');
+    if (/^(switch|checkbox)$/.test(role || '') && !attrs.has('aria-checked')) add(`role="${role}" needs aria-checked`);
+    if (role === 'dialog' && !attrs.get('aria-labelledby') && !attrs.get('aria-label')) add('role="dialog" needs aria-labelledby or aria-label');
+    for (const a of ['aria-labelledby', 'aria-describedby', 'for']) if (attrs.get(a)) for (const id of attrs.get(a).split(/\s+/)) if (!ids.has(id)) add(`${a}="${id}" points to no element`);
+    if (VOID.test(tag) || t.selfClose) continue;
+    stack.push({ tag, attrs, inSvg, named: false });
   }
+  while (stack.length) closeEl(stack.pop());
   for (const t of missing) add(`text "${t.slice(0, 60)}" has no data-en (English) on its element`);
-
-  // Rule 4: accessible names
-  for (const m of body.matchAll(/<(input|select|textarea)\b([^>]*)>/g)) {
-    if (attr(m[2], 'type') === 'hidden') continue;
-    const id = attr(m[2], 'id');
-    if (!attr(m[2], 'aria-label') && !attr(m[2], 'aria-labelledby') && !(id && body.includes(`for="${id}"`))) add(`<${m[1]}> has no name (label for=, aria-label or aria-labelledby)`);
-  }
-  for (const m of body.matchAll(/<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
-    const text = m[3].replace(/<svg-icon><\/svg-icon>/g, '').replace(/<[^>]+>/g, '').trim();
-    if (!text && !attr(m[2], 'aria-label') && !attr(m[2], 'aria-labelledby')) add(`a <${m[1]}> has no name — give an icon-only control aria-label`);
-  }
-  for (const m of body.matchAll(/<[a-z][\w-]*\b([^>]*\brole="(switch|checkbox)"[^>]*)>/g)) {
-    if (attr(m[1], 'aria-checked') == null) add(`role="${m[2]}" needs aria-checked`);
-  }
-  for (const m of body.matchAll(/<[a-z][\w-]*\b([^>]*\brole="dialog"[^>]*)>/g)) {
-    if (!attr(m[1], 'aria-labelledby') && !attr(m[1], 'aria-label')) add('role="dialog" needs aria-labelledby or aria-label');
-  }
   return [...new Set(p)];
 }
+
+const meta = (html, name) => tokens(html).find((t) => t.tag === 'meta' && !t.close && t.attrs.get('name') === name)?.attrs.get('content');
 
 /**
  * Problems in one design folder. read(path) returns the file text or null; list() returns the file names in the folder.
@@ -159,7 +191,7 @@ export const repoReader = (root = ROOT) => (p) => { try { return readFileSync(jo
 
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
-  const dirs = process.argv.slice(2).length ? process.argv.slice(2).map((d) => relative(ROOT, join(process.cwd(), d)).replace(/\\/g, '/').replace(/\/$/, '')) : designFolders();
+  const dirs = process.argv.slice(2).length ? process.argv.slice(2).map((d) => relative(ROOT, resolve(d)).replace(/\\/g, '/').replace(/\/$/, '')) : designFolders();
   const read = repoReader();
   const problems = dirs.flatMap((d) => designFolderProblems(d, read, () => readdirSync(join(ROOT, d))));
   for (const x of problems) console.error(`✗ ${x}`);

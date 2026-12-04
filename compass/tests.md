@@ -108,3 +108,4 @@ _Generated from `spec.json`. Unit tests: `npm test` (tests/). UI tests: `npm run
 | TC-133 | check-spec accepts an approved HTML design for REQ-064 on without a Figma frame; Figma rules still apply before REQ-064 | REQ-074 | automated | Not run | — |
 | TC-134 | Repo skill generate-design follows INSTRUCTIONS.md and runs the design check before a PR (route B) | REQ-075 | automated | Not run | — |
 | TC-135 | Generator script reads the key from a secret, uses INSTRUCTIONS.md and the kit, and its output passes the same design check (route A) | REQ-076 | automated | Not run | — |
+| TC-136 | Bug #110: the deploy rollback redeploys the last version whose smoke test passed, even after more than 20 skipped deploys (paging past the first 100); never the failed commit; manual runs do not roll back | REQ-034 | automated | Passing | tests/deployRollback.test.mjs |

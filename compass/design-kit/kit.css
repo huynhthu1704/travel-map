@@ -21,6 +21,7 @@
 /* Page around the phone frames (only in a preview; never part of a screen) */
 html { background: var(--ink-100); }
 body { margin: 0; padding: var(--spacing-xl); font-family: var(--font-body); color: var(--color-text-primary); }
+body:has(> .dk-screen) { padding: 0; } /* a single screen file: the phone frame starts at the top left */
 .dk-board { display: flex; flex-wrap: wrap; gap: var(--spacing-2xl); align-items: flex-start; }
 .dk-board__label { font: 600 13px var(--font-body); color: var(--color-text-secondary); margin: 0 0 var(--spacing-sm); }
 

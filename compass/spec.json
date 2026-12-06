@@ -40,7 +40,7 @@
       "design": {
         "status": "Approved",
         "summary": "The design adds one new action to the Guides page, one dialog, and one panel in the existing Admin → Insights. It adds a baseline for every page and a fast Home page. It reuses what the repo already has: `Modal`, `Combobox`, `.btn` and `.field` styles, the `notify` toast, the `Loader` in `ui.jsx`, the `can('<key>')` feature flags in `src/data/flags.js`, and the `insights` permission in `src/lib/roles.js`. The new UI goes behind a flag with `defaultOn: false`, as the agent-knowledge notes require. The checklist item limit is `CHECK_ITEM_MAX` = 120 in `src/lib/checklist.js`. The 'Add to checklist' code loads with the Guides page, so the Home bundle does not grow. I did not read `Modals.jsx`, `Combobox.jsx`, the Guides UI or the Admin Insights UI. Their exact current behaviour (focus trap, focus return, Combobox ARIA, Insights layout) is still to be confirmed.",
-        "notes": "Accessibility (WCAG 2.1 AA):\n- Text contrast is 4.5:1. Focus ring and icon contrast is 3:1. Touch targets are at least 44x44 px on phones.\n- Errors use role=alert and are linked to their field with aria-describedby. Toasts use role=status.\n- Every new string exists in VI and EN (`src/i18n.jsx`, `src/i18n-en.js`), including aria-labels and error messages.\n- The Insights table uses real headers. The period control works with arrow keys.\n- Tests: TC-003 is a keyboard Tab walk plus an axe scan on each page, including Guides, the dialog and Insights. TC-004 is manual: open the dialog, submit with no trip chosen, and confirm the error and that nothing is saved.\n\nResponsive (phone):\n- The dialog uses `modal--sm` and the controls stack full-width.\n- The bottom nav must not cover the focused field. Scroll the focused element into view.\n- The virtual keyboard must not hide the error or the Add button.\n- The Insights table scrolls horizontally, or turns into a stacked list on narrow screens.\n- The skip link and focus ring must also work with an external keyboard on a tablet.\n\nOpen questions:\n1. Is the 2.5 s target for the Home page only, or also for Guides? REQ-025 says Home only.\n2. Should 'Add to checklist' show only to signed-in users? Creating trips needs a Google sign-in. A signed-out user is sent to sign-in.\n3. Which focus-trap and focus-return behaviour does `Modal` already have? It must be confirmed before changing it.\n4. Which Guide data has a stable id for each suggestion? REQ-066 needs a suggestion id stored on the item, so a renamed item is still a duplicate. This changes the checklist item shape.\n5. How are counts stored, and who can write them? The data must hold only Guide, date and count (REQ-069), so the Firestore rules need checking.\n6. The need says 'increase the number of user'. The Product Owner should say whether this means more app users or more trip members. The screens do not change either way.\n7. The Figma file was not opened in this run. These screens still need to be drawn in Figma.",
+        "notes": "Accessibility (WCAG 2.1 AA):\n- Text contrast is 4.5:1. Focus ring and icon contrast is 3:1. Touch targets are at least 44x44 px on phones.\n- Errors use role=alert and are linked to their field with aria-describedby. Toasts use role=status.\n- Every new string exists in VI and EN (`src/i18n.jsx`, `src/i18n-en.js`), including aria-labels and error messages.\n- The Insights table uses real headers. The period control works with arrow keys.\n- Tests: TC-043 is a keyboard Tab walk plus an axe scan on each page, including Guides, the dialog and Insights. TC-044 is manual: open the dialog, submit with no trip chosen, and confirm the error and that nothing is saved.\n\nResponsive (phone):\n- The dialog uses `modal--sm` and the controls stack full-width.\n- The bottom nav must not cover the focused field. Scroll the focused element into view.\n- The virtual keyboard must not hide the error or the Add button.\n- The Insights table scrolls horizontally, or turns into a stacked list on narrow screens.\n- The skip link and focus ring must also work with an external keyboard on a tablet.\n\nOpen questions:\n1. Is the 2.5 s target for the Home page only, or also for Guides? REQ-025 says Home only.\n2. Should 'Add to checklist' show only to signed-in users? Creating trips needs a Google sign-in. A signed-out user is sent to sign-in.\n3. Which focus-trap and focus-return behaviour does `Modal` already have? It must be confirmed before changing it.\n4. Which Guide data has a stable id for each suggestion? REQ-066 needs a suggestion id stored on the item, so a renamed item is still a duplicate. This changes the checklist item shape.\n5. How are counts stored, and who can write them? The data must hold only Guide, date and count (REQ-069), so the Firestore rules need checking.\n6. The need says 'increase the number of user'. The Product Owner should say whether this means more app users or more trip members. The screens do not change either way.\n7. The Figma file was not opened in this run. These screens still need to be drawn in Figma.",
         "screens": [
           {
             "id": "SCR-1",
@@ -199,7 +199,7 @@
           "Open question: should the totals shown change with the filter, and could a filtered total be mistaken for the whole trip's total or for settle-up balances?",
           "'Shared with a specific person' means a cost where the person is in the split. Costs shared by the whole group (empty split) must be treated consistently.",
           "The need says 'travel' while the app's cost types use 'Transport' and 'Flights'. The labels need agreeing.",
-          "Cost entry and the filter must work for keyboard and screen-reader users (REQ-002 accessibility baseline)."
+          "Cost entry and the filter must work for keyboard and screen-reader users (REQ-025 accessibility baseline)."
         ],
         "need": "Allow user to  filter trip cost by payment method (card, cash), cost shared a specific person, type of cost (accomdation, travel, foods & drinks, etc)"
       },
@@ -2086,7 +2086,7 @@
       "id": "REQ-072",
       "title": "Shared design instructions and kit, one source for the portal and Claude sessions",
       "priority": "Must",
-      "status": "In build",
+      "status": "Done",
       "intent": "compass/intent/2026-12-03-designs-without-figma.md",
       "story": "As the Product Owner, I want every design to be generated from the same instructions, brand tokens and building blocks in the repo, so that a design looks and behaves the same whether the portal or a Claude session made it.",
       "ac": [
@@ -2101,7 +2101,7 @@
       "id": "REQ-073",
       "title": "Automatic design check with screenshots",
       "priority": "Must",
-      "status": "Approved",
+      "status": "Done",
       "intent": "compass/intent/2026-12-03-designs-without-figma.md",
       "story": "As the Product Owner, I want one automatic check on every design, whichever way it was made, so that I only review designs that follow the rules and I can see every screen.",
       "ac": [
@@ -2116,7 +2116,7 @@
       "id": "REQ-074",
       "title": "Designs no longer need Figma for new requirements",
       "priority": "Must",
-      "status": "Approved",
+      "status": "Done",
       "intent": "compass/intent/2026-12-03-designs-without-figma.md",
       "story": "As the Product Owner, I want check-spec to accept an approved HTML design instead of a Figma frame for new requirements, so that no Figma connection is needed.",
       "ac": [
@@ -3253,7 +3253,7 @@
         "REQ-072"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing (tests/designKit.test.mjs, PR #162)"
     },
     {
       "id": "TC-132",
@@ -3262,7 +3262,7 @@
         "REQ-073"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing (tests/designCheck.test.mjs + e2e/designScreens.spec.mjs, PR #164)"
     },
     {
       "id": "TC-133",
@@ -3271,7 +3271,7 @@
         "REQ-074"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing (tests/designCheck.test.mjs, evals EV-041…043, PR #164)"
     },
     {
       "id": "TC-134",

@@ -69,9 +69,9 @@ _Generated from `spec.json`. REQ-101 and up are the baseline (features built bef
 | REQ-068 | Admin sees how many Guide suggestions are added to checklists | F-001 | Must | Approved | TC-128 |
 | REQ-069 | Admin count by Guide without personal data | F-001 | Should | Approved | TC-129 |
 | REQ-070 | Make 'Add to checklist' visible on every Guide suggestion | F-001 | Could | Approved | TC-130 |
-| REQ-072 | Shared design instructions and kit, one source for the portal and Claude sessions | — | Must | In build | TC-131 |
-| REQ-073 | Automatic design check with screenshots | — | Must | Approved | TC-132 |
-| REQ-074 | Designs no longer need Figma for new requirements | — | Must | Approved | TC-133 |
+| REQ-072 | Shared design instructions and kit, one source for the portal and Claude sessions | — | Must | Done | TC-131 |
+| REQ-073 | Automatic design check with screenshots | — | Must | Done | TC-132 |
+| REQ-074 | Designs no longer need Figma for new requirements | — | Must | Done | TC-133 |
 | REQ-075 | Generate a design in a Claude session (route B) | — | Must | Approved | TC-134 |
 | REQ-076 | Generate a design from the portal (route A) | — | Should | Approved | TC-135 |
 | REQ-101 | Sign in with Google | — | Must | Done | TC-101 |

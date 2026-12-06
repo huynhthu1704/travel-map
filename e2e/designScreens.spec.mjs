@@ -2,7 +2,7 @@
 // the Playwright report that CI keeps with each run (Actions → run → Summary → Artifacts → playwright-report).
 // The screens are static files (compass/design/<folder>/SCR-*.html); the rules are checked by compass/check-design.mjs.
 import { test, expect } from '@playwright/test';
-import { readdirSync } from 'node:fs';
+import { readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { designFolders } from '../compass/check-design.mjs';
@@ -23,6 +23,11 @@ async function shoot(page, testInfo, file, name) {
     // a screen file: exactly its 360 px phone frame; the gallery: the whole page
     const shot = (await frame.count()) === 1 ? await frame.screenshot() : await page.screenshot({ fullPage: true });
     await testInfo.attach(`${name} · ${lang}`, { body: shot, contentType: 'image/png' });
+    // REQ-075: DESIGN_SHOTS=<dir> also saves the PNGs, so a Claude session can look at them before asking for approval
+    if (process.env.DESIGN_SHOTS) {
+      mkdirSync(process.env.DESIGN_SHOTS, { recursive: true });
+      writeFileSync(join(process.env.DESIGN_SHOTS, `${name.replace(/[^\w.-]+/g, '_')}-${lang}.png`), shot);
+    }
   }
   expect(errors, 'no script errors').toEqual([]);
 }

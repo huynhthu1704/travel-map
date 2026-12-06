@@ -113,9 +113,8 @@ test('TC-135: the check findings go back to Claude, at most 3 fix rounds, and a 
   assert.equal(r.ok, true);
   assert.equal(r.rounds, 1);
   const second = client.calls[1].messages;
-  assert.equal(second[1].role, 'assistant');
-  assert.equal(second[1].content[0].type, 'thinking', 'the whole answer goes back unchanged');
-  assert.match(second[2].content, /design check[\s\S]*color/);
+  assert.equal(second.length, 1, 'a fresh request: no thinking or fallback blocks are replayed');
+  assert.match(second[0].content, /REQ-990 — Add a tip[\s\S]*Your previous answer:[\s\S]*SCR-1-guide\.html[\s\S]*design check[\s\S]*color/);
 
   const root2 = sandbox();
   const client2 = fakeClient(Array.from({ length: 5 }, () => reply(BAD)));
@@ -166,4 +165,16 @@ test('TC-135: helpers keep spec.json formatting and refuse to overwrite a design
   mkdirSync(join(root, 'compass/design/2026-12-06-tips'), { recursive: true });
   await assert.rejects(run(root, fakeClient([])), /already exists/);
   assert.ok(existsSync(join(root, 'compass/design/2026-12-06-tips')));
+});
+
+test('TC-135: an unusable answer goes back as a finding; after a fallback only the finishing model\'s text counts', async () => {
+  const root = sandbox();
+  const client = fakeClient([reply([...GOOD, { name: '../x.html', content: '' }]), reply(GOOD)]);
+  const r = await run(root, client);
+  assert.equal(r.ok, true);
+  assert.match(client.calls[1].messages[0].content, /could not be used: unexpected file name/);
+
+  const fallback = reply(GOOD);
+  fallback.content = [{ type: 'text', text: 'I will not' }, { type: 'fallback', from: { model: 'a' }, to: { model: 'b' } }, ...fallback.content];
+  assert.equal(filesFrom(fallback).length, 2);
 });

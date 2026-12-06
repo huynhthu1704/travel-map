@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 import GearPromo from '../components/GearPromo';
 import { useApp } from '../AppContext';
@@ -16,7 +16,7 @@ import { useWikiThumb } from '../lib/placeImage';
 import GuideCostCalc from '../components/GuideCostCalc';
 import { LINK_CATS } from '../data/guideLinkCats';
 import { useI18n as useI18nSpeak } from '../i18n';
-import { guidePoints, GUIDE_CHECK_SECTIONS, guideItemKey, guideItemText, planGuideAdd, hasGuideItem } from '../lib/checklist';
+import { guidePoints, GUIDE_CHECK_SECTIONS, guideItemKey, guideItemText, guidePlainText, addGuideSuggestion, hasGuideItem } from '../lib/checklist';
 import { canEditTrip } from '../lib/tripAccess';
 import '../styles/pages/guide.css';
 
@@ -372,12 +372,19 @@ function GuideCheckRows({ cc, section, points }) {
   const { user, trips, requireLogin } = useApp();
   const [added, setAdded] = useState({}); // key → true once added (or found already there) this visit
   const [sheet, setSheet] = useState(null); // { key, text }
+  const saving = useRef(false); // a second tap while saving does nothing (no double add)
   const add = useGuideAdd();
   const editable = (trips || []).filter((tr) => canEditTrip(tr, user?.uid));
   const tap = (key, text) =>
     requireLogin(async () => {
       if (editable.length === 1) {
-        if (await add(editable[0], key, text)) setAdded((a) => ({ ...a, [key]: true }));
+        if (saving.current) return;
+        saving.current = true;
+        try {
+          if (await add(editable[0], key, text)) setAdded((a) => ({ ...a, [key]: true }));
+        } finally {
+          saving.current = false;
+        }
       } else setSheet({ key, text });
     }, t('guide.check.login'));
   return (
@@ -386,6 +393,7 @@ function GuideCheckRows({ cc, section, points }) {
         {points.map((p, i) => {
           const key = guideItemKey(cc, section, i);
           const text = guideItemText(p);
+          const full = guidePlainText(p);
           return (
             <li key={key} className="guide-check">
               <span className="grow">
@@ -394,7 +402,7 @@ function GuideCheckRows({ cc, section, points }) {
               <button
                 type="button"
                 className={`btn btn--sm ${added[key] ? 'btn--done' : 'btn--soft'}`}
-                aria-label={t(added[key] ? 'guide.check.addedFor' : 'guide.check.addFor', { text })}
+                aria-label={t(added[key] ? 'guide.check.addedFor' : 'guide.check.addFor', { text: full })}
                 onClick={() => tap(key, text)}
               >
                 {added[key] ? `✓ ${t('guide.check.added')}` : `＋ ${t('guide.check.btn')}`}
@@ -421,16 +429,14 @@ function useGuideAdd() {
   const { user, api, notify } = useApp();
   return async (trip, key, text) => {
     try {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('offline');
-      const lists = await api.getChecklists(trip.id, user.uid);
-      const plan = planGuideAdd(lists, { key, text, id: Math.random().toString(36).slice(2, 10) });
-      if (plan.duplicate) {
-        notify(t('guide.check.already', { trip: trip.name }));
-        return true;
-      }
-      if (plan.listId) await api.updateChecklist(trip.id, plan.listId, { items: plan.items });
-      else await api.addChecklist(user, trip.id, { title: t('guide.check.listTitle'), phase: 'before', scope: 'shared', items: plan.items });
-      notify(t('guide.check.done', { trip: trip.name }));
+      const result = await addGuideSuggestion(api, user, trip.id, {
+        key,
+        text,
+        id: Math.random().toString(36).slice(2, 10),
+        listTitle: t('guide.check.listTitle'),
+        online: typeof navigator === 'undefined' || navigator.onLine !== false,
+      });
+      notify(t(result === 'duplicate' ? 'guide.check.already' : 'guide.check.done', { trip: trip.name }));
       return true;
     } catch {
       // Nothing was saved: say so and what to do; the button stays "+ Checklist", so tapping it again retries

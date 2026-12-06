@@ -79,14 +79,16 @@ export function guidePoints(key, text) {
 /** Sections whose points are things to prepare or do; the others (season, food, places …) are reading only */
 export const GUIDE_CHECK_SECTIONS = ['visa', 'money', 'power', 'transport'];
 
-/** The checklist text of a point: links and bold marks removed, cut to the item limit (REQ-064) */
-export const guideItemText = (point) =>
+/** A point as plain text: links and bold marks removed (the button's accessible name, REQ-070) */
+export const guidePlainText = (point) =>
   String(point || '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, CHECK_ITEM_MAX);
+    .trim();
+
+/** The checklist text of a point: plain text cut to the item limit (REQ-064) */
+export const guideItemText = (point) => guidePlainText(point).slice(0, CHECK_ITEM_MAX);
 
 /** Stable id of one suggestion; kept on the item as `src`, so a renamed item is still recognised (REQ-066) */
 export const guideItemKey = (cc, section, index) => `guide:${cc}:${section}:${index}`;
@@ -103,4 +105,17 @@ export function planGuideAdd(lists, { key, text, id }) {
   const item = { id, text: guideItemText(text), scope: 'shared', done: false, doneBy: null, doneMap: {}, src: key };
   const target = (lists || []).find((l) => l.scope === 'shared' && (l.phase || 'before') === 'before');
   return target ? { listId: target.id, items: [...(target.items || []), item] } : { listId: null, items: [item] };
+}
+
+/**
+ * Saves one Guide suggestion on a trip's checklist (REQ-064, REQ-066). Returns 'added' or 'duplicate'; any failure
+ * (offline, the store refusing the write) throws before or instead of the one write, so nothing is half-saved.
+ */
+export async function addGuideSuggestion(api, user, tripId, { key, text, id, listTitle, online = true }) {
+  if (!online) throw new Error('offline');
+  const plan = planGuideAdd(await api.getChecklists(tripId, user.uid), { key, text, id });
+  if (plan.duplicate) return 'duplicate';
+  if (plan.listId) await api.updateChecklist(tripId, plan.listId, { items: plan.items });
+  else await api.addChecklist(user, tripId, { title: listTitle, phase: 'before', scope: 'shared', items: plan.items });
+  return 'added';
 }

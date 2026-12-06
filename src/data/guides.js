@@ -68,7 +68,7 @@ export const GUIDES = [
     },
     visa: {
       vi: `**Cần visa**. Khách tự túc nộp hồ sơ qua đại sứ quán / lãnh sự quán Nhật ([Hà Nội](${gm('Embassy of Japan in Vietnam Hanoi')}), [TP.HCM](${gm('Consulate General of Japan Ho Chi Minh City')}), [Đà Nẵng](${gm('Consulate General of Japan Da Nang')})) hoặc đại lý được ủy quyền; eVisa chỉ dành cho tour trọn gói. Từ 1/7/2026 phí tăng mạnh: visa 1 lần khoảng 2,59 triệu đồng, nhiều lần khoảng 5,17 triệu. Nộp trước ít nhất 3–4 tuần.`,
-      en: `**Visa required.** Independent travellers apply via the Japanese embassy ([Hanoi](${gm('Embassy of Japan in Vietnam Hanoi')})) or consulates ([HCMC](${gm('Consulate General of Japan Ho Chi Minh City')}), [Da Nang](${gm('Consulate General of Japan Da Nang')})) or accredited agencies; the eVisa is for package tours only. From 1 Jul 2026 fees rose: about VND 2.59 million single entry, VND 5.17 million multiple. Apply 3–4 weeks ahead.`,
+      en: `**Visa required**. Independent travellers apply via the Japanese embassy ([Hanoi](${gm('Embassy of Japan in Vietnam Hanoi')})) or consulates ([HCMC](${gm('Consulate General of Japan Ho Chi Minh City')}), [Da Nang](${gm('Consulate General of Japan Da Nang')})) or accredited agencies; the eVisa is for package tours only. From 1 Jul 2026 fees rose: about VND 2.59 million single entry, VND 5.17 million multiple. Apply 3–4 weeks ahead.`,
     },
     season: {
       vi: 'Hoa anh đào cuối tháng 3 – đầu tháng 4; lá đỏ tháng 11. Tránh Tuần lễ Vàng (29/4 – 5/5) và Obon giữa tháng 8 vì đông, đắt. Tháng 6 mưa dầm, tháng 7 – 8 nóng ẩm.',
@@ -106,7 +106,7 @@ export const GUIDES = [
     },
     visa: {
       vi: '**Cần visa C-3** nộp tại Trung tâm tiếp nhận thị thực Hàn Quốc (KVAC) Hà Nội / TP.HCM; người Việt **không dùng được K-ETA** và không có e-visa cho khách lẻ (cẩn thận trang web giả). Phí tham khảo 20 USD (1 lần) / 80 USD (nhiều lần) + phí dịch vụ KVAC. Từ 30/3/2026 mở rộng diện được cấp visa nhiều lần tới 10 năm cho cư dân Hà Nội, Đà Nẵng, TP.HCM đủ điều kiện.',
-      en: '**C-3 visa required** via KVAC Hanoi / HCMC; Vietnamese cannot use K-ETA and there is no individual e-visa. About USD 20 single / USD 80 multiple plus a KVAC fee. Since 30 Mar 2026 more residents of Hanoi, Da Nang and HCMC qualify for up-to-10-year multiple-entry visas.',
+      en: '**C-3 visa required** via KVAC Hanoi / HCMC — Vietnamese cannot use K-ETA and there is no individual e-visa. About USD 20 single / USD 80 multiple plus a KVAC fee. Since 30 Mar 2026 more residents of Hanoi, Da Nang and HCMC qualify for up-to-10-year multiple-entry visas.',
     },
     season: {
       vi: 'Mùa xuân (hoa anh đào đầu tháng 4) và mùa thu (lá đỏ cuối tháng 10 – tháng 11). Tháng 12 – 2 rất lạnh, có tuyết và trượt tuyết. Tháng 7 – 8 mưa nhiều.',
@@ -140,7 +140,7 @@ export const GUIDES = [
     lead: { vi: 'Miễn visa 30 ngày, nhỏ gọn, an toàn — 3–4 ngày là đủ, nhưng chỗ ở đắt.', en: '30 days visa-free, compact and safe — 3–4 days is enough, though hotels are pricey.' },
     visa: {
       vi: 'Miễn visa 30 ngày. Khai **SG Arrival Card** điện tử miễn phí trong 3 ngày trước khi đến (trang ICA hoặc app MyICA — tránh trang thu phí). Hộ chiếu còn hạn trên 6 tháng, có vé ra khỏi Singapore.',
-      en: '30 days visa-free. Submit the free **SG Arrival Card** within 3 days before arrival (ICA site or MyICA app — avoid paid look-alikes). 6+ months passport validity and an onward ticket.',
+      en: '30 days visa-free. Submit the free **SG Arrival Card** within 3 days before arrival (ICA site or MyICA app — avoid paid look-alikes). Passport valid for 6+ months and an onward ticket.',
     },
     season: { vi: 'Nóng ẩm quanh năm (25–32°C). Tháng 2 – 4 ít mưa hơn; tháng 11 – 1 mưa nhiều nhưng có trang trí Giáng sinh.', en: 'Hot and humid all year (25–32°C). Feb – Apr is drier; Nov – Jan is wetter but festive.' },
     money: {
@@ -179,7 +179,7 @@ export const GUIDES = [
       vi: 'Kuala Lumpur nóng ẩm quanh năm. Bờ Tây (Penang, Langkawi) đẹp tháng 12 – 4; bờ Đông (Perhentian, Redang) chỉ nên đi tháng 4 – 9, mùa gió mùa nhiều đảo đóng cửa.',
       en: 'KL is hot year-round. West coast (Penang, Langkawi) is best Dec – Apr; east-coast islands (Perhentian, Redang) Apr – Sep only.',
     },
-    money: { vi: 'Ringgit (MYR). Khoảng 40–70 USD/ngày. Thẻ Touch ’n Go cho tàu và đường cao tốc; nhiều nơi nhận quét QR.', en: 'Ringgit (MYR). About USD 40–70 a day. Touch ’n Go card for rail and tolls; QR payments common.' },
+    money: { vi: 'Ringgit (MYR). Khoảng 40–70 USD/ngày. Thẻ Touch ’n Go cho tàu và đường cao tốc; nhiều nơi nhận quét QR.', en: 'Ringgit (MYR). About USD 40–70 a day. Touch ’n Go card for rail and tolls; many places take QR payments.' },
     power: { vi: '240V, ổ G (3 chân vuông) — cần đầu chuyển.', en: '240V, plug G.' },
     places: {
       vi: 'Kuala Lumpur (tháp đôi Petronas, động Batu, phố Jalan Alor), Melaka (phố cổ di sản), Penang (George Town, tranh tường), Cameron Highlands (đồi chè), Langkawi, Sabah (núi Kinabalu).',
@@ -269,7 +269,7 @@ export const GUIDES = [
     lead: { vi: 'Cần visa (trừ khi có visa Mỹ, Châu Âu… còn hạn); đổi lại là gần, thân thiện, đồ ăn đường phố tuyệt vời.', en: 'Visa needed unless you hold certain Western visas; close, friendly, great street food.' },
     visa: {
       vi: '**Cần visa**, nộp qua Văn phòng Kinh tế – Văn hoá Đài Bắc (Hà Nội, TP.HCM). Người đang có visa / thẻ cư trú còn hạn của Mỹ, Canada, Anh, Schengen, Úc, New Zealand có thể xin **Giấy phép du lịch trực tuyến (TAC)** miễn phí; visa Nhật / Hàn **không còn** được dùng cho TAC từ 9/2023. Danh sách có thể thay đổi — kiểm tra trang [Cục Di dân](https://niaspeedy.immigration.gov.tw/nia_southeast/).',
-      en: '**Visa required** via the Taipei Economic and Cultural Office (Hanoi, HCMC). Holders of a valid US, Canadian, UK, Schengen, Australian or NZ visa/residence may apply for a free online **Travel Authorization Certificate (TAC)**; Japanese/Korean visas no longer qualify since Sep 2023. Check the [National Immigration Agency](https://niaspeedy.immigration.gov.tw/nia_southeast/).',
+      en: '**Visa required** via the Taipei Economic and Cultural Office (Hanoi, HCMC). Holders of a valid US, Canadian, UK, Schengen, Australian or NZ visa/residence may apply for a free online **Travel Authorization Certificate (TAC)** — visas from Japan/Korea no longer qualify since Sep 2023. Check the [National Immigration Agency](https://niaspeedy.immigration.gov.tw/nia_southeast/).',
     },
     season: {
       vi: 'Tháng 10 – 4 mát mẻ, dễ đi. Tháng 7 – 9 nóng, có bão. Hoa anh đào tháng 2 – 3 ở A Lý Sơn và Dương Minh Sơn.',
@@ -284,7 +284,7 @@ export const GUIDES = [
     food: { vi: 'Trà sữa trân châu, mì bò, cơm thịt kho (lu ròu fàn), gà rán miếng lớn, đậu phụ thối, bánh bao Din Tai Fung, xôi xoài đá bào.', en: 'Bubble tea, beef noodle soup, braised pork rice, giant fried chicken, stinky tofu, Din Tai Fung dumplings, mango shaved ice.' },
     transport: {
       vi: 'Tàu điện ngầm Đài Bắc sạch, dễ đi. Tàu cao tốc THSR Đài Bắc – Cao Hùng khoảng 1 giờ 30 phút; tàu TRA đi bờ Đông (Hoa Liên). Thẻ EasyCard dùng cho gần hết.',
-      en: 'Taipei MRT is clean and easy. THSR high-speed rail Taipei – Kaohsiung about 1h30; TRA trains for the east coast (Hualien). EasyCard works almost everywhere.',
+      en: 'Taipei MRT is clean and easy. THSR high-speed rail Taipei – Kaohsiung about 1h30; east-coast TRA trains (Hualien). EasyCard works almost everywhere.',
     },
     phrases: {
       vi: 'Xin chào: *nǐ hǎo* · Cảm ơn: *xièxie* · Bao nhiêu: *duōshǎo qián?* · Ít đường / ít đá: *bàn táng / shǎo bīng* (khi gọi trà sữa)',
@@ -301,7 +301,7 @@ export const GUIDES = [
     lead: { vi: 'Miễn visa 21 ngày, biển đảo thuộc hàng đẹp nhất châu Á — nên đi thẳng đảo thay vì ở lâu tại Manila.', en: '21 days visa-free with some of Asia’s best islands — head straight to them rather than lingering in Manila.' },
     visa: {
       vi: 'Miễn visa 21 ngày (theo thỏa thuận song phương). Đăng ký **eTravel** miễn phí ([etravel.gov.ph](https://etravel.gov.ph)) trong 72 giờ trước khi bay. Hộ chiếu còn hạn trên 6 tháng, có vé khứ hồi; có thể bị hỏi chứng minh chỗ ở.',
-      en: '21 days visa-free (bilateral). Register on the free **eTravel** portal within 72 hours of flying. 6+ months passport validity and a return ticket; you may be asked for hotel bookings.',
+      en: '21 days visa-free (bilateral). Register on the free **eTravel** portal within 72 hours of flying. Passport valid for 6+ months and a return ticket; you may be asked for hotel bookings.',
     },
     season: { vi: 'Mùa khô tháng 12 – 5 (tháng 1 – 4 đẹp nhất). Tháng 6 – 11 mùa mưa và bão, chuyến bay / tàu ra đảo dễ bị huỷ.', en: 'Dry season Dec – May (Jan – Apr best). Jun – Nov brings rain and typhoons; island flights and ferries may cancel.' },
     money: { vi: 'Peso (PHP). Khoảng 40–70 USD/ngày. Đảo nhỏ ít cây ATM — mang đủ tiền mặt. Khách đi đảo thường phải nộp phí môi trường nhỏ.', en: 'Peso (PHP). About USD 40–70 a day. Few ATMs on small islands — bring cash. Islands often charge a small environmental fee.' },

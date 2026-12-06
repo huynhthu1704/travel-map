@@ -1,6 +1,6 @@
 // TC-124…TC-127, TC-130 — Guide suggestions to a trip checklist (REQ-064…REQ-067, REQ-070), the whole flow.
 // Demo data: the demo user can edit t1 "Singapore & Malaysia" (owner) and t2 "Kyoto 2027" (member), not t3.
-import { test, expect, openApp } from './fixtures.mjs';
+import { test, expect, openApp, demoData } from './fixtures.mjs';
 
 const FLAGS = { guide: true, guideChecklist: true };
 const TIP = 'Miễn visa 30 ngày.';
@@ -52,4 +52,30 @@ test('REQ-067: offline, nothing is added and a red message says what to do; a re
   await expect(toast(page)).toContainText('Đã thêm vào checklist “Singapore & Malaysia”');
   await page.goto('#/trips/t1?tab=checklist');
   await expect(page.locator('.check-items li').filter({ hasText: TIP })).toHaveCount(1);
+});
+
+test('REQ-065, REQ-066: with one editable trip the tip is added directly; a second tap adds nothing and says so', async ({ page }) => {
+  const data = demoData();
+  data.trips = data.trips.filter((tr) => tr.id !== 't2'); // only t1 is editable (t3 belongs to someone else)
+  await openApp(page, '#/guide/SG', { flags: FLAGS, data });
+  await btn(page).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(toast(page)).toContainText('Đã thêm vào checklist “Singapore & Malaysia”');
+  await page.getByRole('button', { name: `Đã thêm vào checklist: ${TIP}` }).click();
+  await expect(toast(page)).toContainText('Đã có trong checklist “Singapore & Malaysia”, không thêm lần nữa');
+  await page.goto('#/trips/t1?tab=checklist');
+  await expect(page.locator('.check-items li').filter({ hasText: TIP })).toHaveCount(1);
+});
+
+test('REQ-065: without an editable trip the sheet says so, offers to create one and saves nothing', async ({ page }) => {
+  const data = demoData();
+  data.trips = data.trips.filter((tr) => tr.id === 't3'); // view of someone else's trip only
+  await openApp(page, '#/guide/SG', { flags: FLAGS, data });
+  await btn(page).click();
+  const sheet = page.getByRole('dialog').last();
+  await expect(sheet).toContainText('Bạn cần có chuyến đi trước');
+  await expect(sheet.getByRole('link', { name: /Tạo chuyến/ })).toHaveAttribute('href', '#/trips?new=1');
+  await expect(sheet.getByRole('button', { name: /Bali 2027/ })).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Huỷ' }).click();
+  await expect(page.getByRole('button', { name: `Thêm vào checklist: ${TIP}` })).toBeVisible(); // nothing added
 });

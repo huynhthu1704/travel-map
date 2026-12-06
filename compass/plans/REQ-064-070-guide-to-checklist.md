@@ -11,6 +11,8 @@ The admin count (REQ-068, REQ-069) comes in a separate PR: it needs a new Firest
 - `src/pages/Guide.jsx` — "+ Checklist" button on every suggestion (accessible name = full text), trip sheet, one-trip
   direct add, no-trip state, success / duplicate / error toasts, "✓ Added" state; behind `can('guideChecklist')`
 - `src/styles/pages/guide.css` — suggestion row with its button
+- `src/data/guides.js` — punctuation only in 7 English texts, so each tip splits into the same points in Vietnamese and
+  English (the duplicate key counts points; review finding on #172)
 - `src/data/flags.js` — flag `guideChecklist` (defaultOn: false, VI/EN value)
 - `src/i18n.jsx`, `src/i18n-en.js` — the new strings
 - `tests/guideChecklist.test.mjs` — TC-124…127, TC-130 logic; `e2e/guideChecklist.spec.mjs` — the flow in the demo app

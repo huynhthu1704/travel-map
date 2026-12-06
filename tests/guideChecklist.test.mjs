@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHECK_ITEM_MAX, GUIDE_CHECK_SECTIONS, guideItemKey, guideItemText, guidePoints, hasGuideItem, planGuideAdd } from '../src/lib/checklist.js';
+import { CHECK_ITEM_MAX, GUIDE_CHECK_SECTIONS, guideItemKey, guideItemText, guidePlainText, guidePoints, hasGuideItem, planGuideAdd, addGuideSuggestion } from '../src/lib/checklist.js';
 import { GUIDES } from '../src/data/guides.js';
 import { canEditTrip } from '../src/lib/tripAccess.js';
 
@@ -40,6 +40,11 @@ test('TC-125: only trips whose checklist the traveller can edit are offered', ()
   assert.match(read('src/pages/Guide.jsx'), /filter\(\(tr\) => canEditTrip\(tr, user\?\.uid\)\)/, 'the Guide page uses the same rule');
 });
 
+test('TC-126: the same key means the same tip in Vietnamese and English (both split into the same points)', () => {
+  for (const g of GUIDES) for (const s of GUIDE_CHECK_SECTIONS)
+    assert.equal(guidePoints(s, g[s].vi).length, guidePoints(s, g[s].en).length, `${g.cc} ${s}: VI and EN give the same number of suggestions`);
+});
+
 test('TC-126: the same suggestion is not added twice to one trip, even after a rename; another trip still gets it', () => {
   const tripA = [{ id: 'k1', phase: 'before', scope: 'shared', items: [{ id: 'i9', text: 'Renamed by me', src: KEY }] }];
   assert.equal(hasGuideItem(tripA, KEY), true);
@@ -53,7 +58,7 @@ test('TC-127: a failed add saves nothing and says so; success and duplicate name
   const src = read('src/pages/Guide.jsx');
   const vi = read('src/i18n.jsx');
   const en = read('src/i18n-en.js');
-  assert.match(src, /navigator\.onLine === false\) throw/, 'offline is caught before anything is written');
+  assert.match(src, /online: typeof navigator === 'undefined' \|\| navigator\.onLine !== false/, 'the page passes the connection state');
   assert.match(src, /notify\(t\('guide\.check\.error'\), 'error'\);\s*return false;/, 'error toast, button stays "+ Checklist"');
   for (const k of ['guide.check.done', 'guide.check.already']) {
     assert.match(vi, new RegExp(`'${k}': ".*\\{trip\\}`), `${k} names the trip (VI)`);
@@ -63,6 +68,27 @@ test('TC-127: a failed add saves nothing and says so; success and duplicate name
   assert.match(en, /'guide\.check\.error': "Not added\./);
 });
 
+test('TC-127: offline or a refused save throws (error toast) and writes nothing; success and duplicate are told apart', async () => {
+  const user = { uid: 'me' };
+  const writes = [];
+  const store = (lists, fail) => ({
+    getChecklists: async () => structuredClone(lists),
+    updateChecklist: async (...a) => { if (fail) throw new Error('permission-denied'); writes.push(['update', ...a]); },
+    addChecklist: async (...a) => { if (fail) throw new Error('permission-denied'); writes.push(['add', ...a]); },
+  });
+  const k1 = [{ id: 'k1', phase: 'before', scope: 'shared', items: [] }];
+  const ask = { key: KEY, text: 'Hộ chiếu', id: 'n1', listTitle: 'Từ cẩm nang' };
+  await assert.rejects(addGuideSuggestion(store(k1), user, 't1', { ...ask, online: false }), /offline/);
+  await assert.rejects(addGuideSuggestion(store(k1, true), user, 't1', ask), /permission-denied/);
+  assert.equal(writes.length, 0, 'nothing written');
+  assert.equal(await addGuideSuggestion(store(k1), user, 't1', ask), 'added');
+  assert.deepEqual(writes.map((w) => [w[0], w[2]]), [['update', 'k1']]);
+  assert.equal(await addGuideSuggestion(store([{ ...k1[0], items: [{ id: 'x', src: KEY }] }]), user, 't1', ask), 'duplicate');
+  assert.equal(await addGuideSuggestion(store([]), user, 't1', ask), 'added');
+  assert.equal(writes.at(-1)[0], 'add', 'no shared "before" list → a new one');
+  assert.equal(writes.length, 2);
+});
+
 test('TC-130: every suggestion of the practical sections has its own button named with the full text', () => {
   assert.deepEqual(GUIDE_CHECK_SECTIONS, ['visa', 'money', 'power', 'transport']);
   for (const g of GUIDES) for (const s of GUIDE_CHECK_SECTIONS) for (const lang of ['vi', 'en']) {
@@ -70,8 +96,10 @@ test('TC-130: every suggestion of the practical sections has its own button name
     assert.ok(pts.length >= 1, `${g.cc} ${s} ${lang} has suggestions`);
     for (const p of pts) assert.ok(guideItemText(p).length > 0);
   }
+  const long = `Khai **SG** ${'x'.repeat(200)}`;
+  assert.equal(guidePlainText(long).length, 'Khai SG '.length + 200, 'the accessible name keeps the full text');
   const src = read('src/pages/Guide.jsx');
-  assert.match(src, /aria-label=\{t\(added\[key\] \? 'guide\.check\.addedFor' : 'guide\.check\.addFor', \{ text \}\)\}/);
+  assert.match(src, /aria-label=\{t\(added\[key\] \? 'guide\.check\.addedFor' : 'guide\.check\.addFor', \{ text: full \}\)\}/);
   assert.match(read('src/i18n.jsx'), /'guide\.check\.addFor': "Thêm vào checklist: \{text\}"/);
   assert.match(read('src/i18n-en.js'), /'guide\.check\.addFor': "Add to checklist: \{text\}"/);
   assert.match(src, /can\('guideChecklist'\) && GUIDE_CHECK_SECTIONS\.includes\(s\.key\)/, 'behind the feature flag');

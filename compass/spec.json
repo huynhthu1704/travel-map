@@ -2131,7 +2131,7 @@
       "id": "REQ-075",
       "title": "Generate a design in a Claude session (route B)",
       "priority": "Must",
-      "status": "Approved",
+      "status": "In build",
       "intent": "compass/intent/2026-12-03-designs-without-figma.md",
       "story": "As the Product Owner, I want to say 'design REQ-xxx' in a Claude session and get the design in the shared format, so that designs cost nothing extra on my Claude plan.",
       "ac": [
@@ -3253,7 +3253,8 @@
         "REQ-072"
       ],
       "type": "automated",
-      "status": "Passing (tests/designKit.test.mjs, PR #162)"
+      "file": "tests/designKit.test.mjs",
+      "status": "Passing"
     },
     {
       "id": "TC-132",
@@ -3262,7 +3263,8 @@
         "REQ-073"
       ],
       "type": "automated",
-      "status": "Passing (tests/designCheck.test.mjs + e2e/designScreens.spec.mjs, PR #164)"
+      "file": "tests/designCheck.test.mjs",
+      "status": "Passing"
     },
     {
       "id": "TC-133",
@@ -3271,7 +3273,8 @@
         "REQ-074"
       ],
       "type": "automated",
-      "status": "Passing (tests/designCheck.test.mjs, evals EV-041…043, PR #164)"
+      "file": "tests/designCheck.test.mjs",
+      "status": "Passing"
     },
     {
       "id": "TC-134",
@@ -3280,6 +3283,7 @@
         "REQ-075"
       ],
       "type": "automated",
+      "file": "tests/skills.test.mjs",
       "status": "Not run"
     },
     {

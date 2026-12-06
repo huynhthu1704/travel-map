@@ -7,7 +7,7 @@ import EN_DICT from '../src/i18n-en.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
-const SKILLS = ['feature-flag', 'bilingual-strings', 'deliver-change', 'trip-excel-export'];
+const SKILLS = ['feature-flag', 'bilingual-strings', 'deliver-change', 'trip-excel-export', 'generate-design'];
 
 function frontmatter(md) {
   const m = md.match(/^---\n([\s\S]*?)\n---\n/);
@@ -68,4 +68,18 @@ test('TC-066: feature flags have VI/EN texts; new flags are default-off with a v
     }
   }
   assert.equal(new Set(FLAGS.map((f) => f.key)).size, FLAGS.length, 'unique keys');
+});
+
+// TC-134 — route B: a Claude session designs with the same instructions, kit and check as the portal (REQ-075)
+test('TC-134: the generate-design skill follows INSTRUCTIONS.md, records route B and runs the check and the screenshots', () => {
+  const md = read('.claude/skills/generate-design/SKILL.md');
+  for (const s of ['compass/design-kit/INSTRUCTIONS.md', 'Made by: route B (Claude session)', 'Model:', 'Instructions:',
+    'node compass/check-design.mjs', 'e2e/designScreens.spec.mjs', 'DESIGN_SHOTS', 'REQ-064', 'Status: Approved', 'no PR']) {
+    assert.ok(md.includes(s), `generate-design: ${s}`);
+  }
+  // it links the rules instead of copying them, so the two routes cannot drift apart
+  assert.ok(!/data-en-aria-label|dk-reqs|aria-pressed/.test(md), 'generate-design does not copy the rules of INSTRUCTIONS.md');
+  assert.match(read('.claude/skills/deliver-change/SKILL.md'), /generate-design/, 'the delivery checklist points to it');
+  assert.match(read('e2e/designScreens.spec.mjs'), /process\.env\.DESIGN_SHOTS/, 'the screenshot spec can save PNGs for the session');
+  assert.match(read('compass/design-kit/INSTRUCTIONS.md'), /generate-design/, 'INSTRUCTIONS.md names the route B skill');
 });

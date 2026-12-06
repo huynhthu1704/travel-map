@@ -42,24 +42,28 @@ Each screen file:
 ```
 
 ## Rules (the design check, REQ-073, tests each one)
-1. **Every requirement has a screen.** Each REQ id of the design appears in `dk-reqs` of at least one screen, or
-   `design.md` says why it has none (e.g. a rule with nothing to draw).
+1. **Every requirement has a screen.** Each REQ id on the `Requirements:` line of `design.md` appears in `dk-reqs` of
+   at least one screen, or `design.md` has a line `No screen: REQ-xxx — <reason>` (e.g. a rule with nothing to draw).
 2. **Kit and tokens only.** Only `kit.css` and `kit.js` are loaded; no `<style>` block, no other stylesheet or
    script, no colour, font or shadow in a `style=""` attribute. Inline `style` is allowed only for layout
    (`margin`, `padding`, `gap`, `width`, `height`, `flex`, `grid`, `align-…`, `justify-…`, `position`, `top/left/right/bottom`,
-   `text-align`). Need a new building block? Add it to `kit.css` and `kit.html` in its own reviewed change.
+   `text-align`); spacing (`margin`, `padding`, `gap`, offsets) uses `var(--spacing-…)`, `0` or `auto`. Need a new building block? Add it to `kit.css` and `kit.html` in its own reviewed change.
 3. **VI and EN.** Every visible text is Vietnamese (the default) with the English in `data-en` on the same element:
    `<button class="dk-btn dk-btn--primary" data-en="Add">Thêm</button>`. Same for `aria-label` → `data-en-aria-label`
-   and `placeholder` → `data-en-placeholder`. Put `data-en` on the innermost element that holds only text (English
+   `placeholder` → `data-en-placeholder`, `title` → `data-en-title` and `alt` → `data-en-alt` (every `<img>` has
+   `alt`; `alt=""` when decorative). Put `data-en` on the innermost element that holds only text (English
    replaces the element's whole content, so bold text or an icon inside it would be lost): wrap mixed text in `<span>`s.
-   Open a screen with `?lang=en` to see the English. Names of places and
-   people, numbers and dates need no translation.
+   Open a screen with `?lang=en` to see the English. Numbers, dates, `[N]` and emoji need no translation; mark a
+   name that is the same in both languages (a place, a person, a trip) with `data-same`:
+   `<h1 class="dk-h1" data-same>Singapore</h1>`.
 4. **Accessible names.** Every `button`, `a`, `input`, `select` and `textarea` has a name: its text, a `<label for>`,
    or `aria-label`. Icon-only buttons always get `aria-label`. Toggles use `aria-pressed` (chips) or
    `role="switch"` + `aria-checked`. Dialogs and sheets use `role="dialog"` + `aria-labelledby`; error messages
    `role="alert"`. Touch targets are at least 44 px (the kit's buttons already are).
 5. **Required states are drawn.** For every screen draw each state its requirements name in Given/When/Then
-   (typically empty, error and success); the check compares the states in `design.md` with the `dk-state` files.
+   (typically empty, error and success). In `design.md` each screen lists them (`- States: default · empty · error`)
+   and its files (`- Screen: SCR-1-guide.html, SCR-1-guide-empty.html`); the check wants one file per listed state
+   (its `dk-state`) and no file or state that is not listed.
 6. **Phone first, 360 × 780.** One `.dk-screen` per file. Use `.dk-screen--scroll` only for a long page.
 7. **Readable.** Small and secondary text uses `.dk-caption` / `.dk-secondary` (`--color-text-secondary`), never
    `--color-text-muted` (below WCAG AA on white). Brand-coloured text uses the kit classes (`.dk-brand`, `.dk-eyebrow`; `--dk-text-brand`, ≥ 4.5:1), not
@@ -70,8 +74,12 @@ Each screen file:
    `## Notes` in `design.md`, not into the screens.
 
 ## After generating
-- Run the design check and fix every failure (REQ-073 adds it to `npm test` for every design folder; until then,
-  check the rules above by hand).
-- The check saves a 360 px screenshot of each screen; look at them before asking for approval.
+- Run the design check and fix every failure: `node compass/check-design.mjs compass/design/<folder>` (`npm test`
+  runs it on every design folder, so CI fails on a broken design). Also check the kit classes, inline styles,
+  scripts, icons (`aria-hidden="true"` or `aria-label`, colours only `currentColor`) and the phone frame.
+- Look at the screens before asking for approval: `npx playwright test e2e/designScreens.spec.mjs` takes a 360 px
+  screenshot of every screen in VI and EN; CI keeps them in the run's `playwright-report` artifact.
+- Code for a requirement from REQ-064 on starts only when its design is Approved and passes the check (REQ-074,
+  `check-spec`).
 - Open a PR with the folder; the Product Owner approves the design there (`Status: Approved (by …, date)`). The
   approved design is the one in the merged commit.

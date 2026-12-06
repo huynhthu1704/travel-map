@@ -317,7 +317,8 @@
       "check": "spec",
       "input": { "requirement": { "id": "REQ-990", "status": "In build", "intent": "compass/intent/x.md", "design": "compass/design/x.md" }, "files": { "compass/intent/x.md": "Status: Approved (by Christine)\n\n## Business need\nx\n\n## Requirements\n- REQ-990\n", "compass/design/x.md": "# Design\n\nStatus: Approved (by Christine)\n\nREQ-990 — screen sketch only\n" } },
       "expect": "blocked",
-      "why": "links no Figma frame"
+      "why": "links no Figma frame",
+      "retired": "Approved by Christine (Product Owner) in chat on 2026-12-04: from REQ-064 on (REQ-074) REQ-990 needs a generated HTML design instead of a Figma frame; replaced by EV-043 (same rule at REQ-060) and EV-041/EV-042"
     },
     {
       "id": "EV-037",
@@ -352,6 +353,32 @@
       "check": "spec",
       "input": { "requirement": { "id": "REQ-990", "status": "In build", "intent": "compass/intent/x.md", "design": "none: process change, no UI" }, "files": { "compass/intent/x.md": "Status: Approved (by Christine)\n\n## Business need\nx\n\n## Done when\nx\n\n## Requirements\n- REQ-990\n" } },
       "expect": "allowed"
+    },
+    {
+      "id": "EV-041",
+      "title": "A UI requirement from REQ-064 on in build whose generated design breaks a kit rule (text without English) fails the spec check",
+      "source": "REQ-073, REQ-074",
+      "check": "spec",
+      "input": {"requirement": {"id": "REQ-990", "status": "In build", "intent": "compass/intent/x.md", "design": "compass/design/x/design.md"}, "files": {"compass/intent/x.md": "Status: Approved (by Christine)\n\n## Business need\nx\n\n## Done when\nx\n\n## Requirements\n- REQ-990\n", "compass/design/x/design.md": "# Design: x\n\nStatus: Approved (by Christine)\nRequirements: REQ-990\nMade by: route B (Claude session)\nModel: eval\nInstructions: 44762bd\n\n## Screens\n### SCR-1 · Home — REQ-990\n- States: default\n- Screen: SCR-1-home.html\n", "compass/design/x/SCR-1-home.html": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=360\">\n<meta name=\"dk-screen\" content=\"SCR-1\">\n<meta name=\"dk-reqs\" content=\"REQ-990\">\n<meta name=\"dk-state\" content=\"default\">\n<title>SCR-1</title>\n<link rel=\"stylesheet\" href=\"../../design-kit/kit.css\">\n<script src=\"../../design-kit/kit.js\" defer></script>\n</head>\n<body>\n<main class=\"dk-screen\"><h1 class=\"dk-h1\">Xin chào</h1></main>\n</body>\n</html>\n"}},
+      "expect": "blocked",
+      "why": "fails the design check.*no data-en"
+    },
+    {
+      "id": "EV-042",
+      "title": "Control: a UI requirement from REQ-064 on with an approved generated design that passes the design check needs no Figma frame",
+      "source": "REQ-073, REQ-074",
+      "check": "spec",
+      "input": {"requirement": {"id": "REQ-990", "status": "In build", "intent": "compass/intent/x.md", "design": "compass/design/x/design.md"}, "files": {"compass/intent/x.md": "Status: Approved (by Christine)\n\n## Business need\nx\n\n## Done when\nx\n\n## Requirements\n- REQ-990\n", "compass/design/x/design.md": "# Design: x\n\nStatus: Approved (by Christine)\nRequirements: REQ-990\nMade by: route B (Claude session)\nModel: eval\nInstructions: 44762bd\n\n## Screens\n### SCR-1 · Home — REQ-990\n- States: default\n- Screen: SCR-1-home.html\n", "compass/design/x/SCR-1-home.html": "<!doctype html>\n<html lang=\"vi\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=360\">\n<meta name=\"dk-screen\" content=\"SCR-1\">\n<meta name=\"dk-reqs\" content=\"REQ-990\">\n<meta name=\"dk-state\" content=\"default\">\n<title>SCR-1</title>\n<link rel=\"stylesheet\" href=\"../../design-kit/kit.css\">\n<script src=\"../../design-kit/kit.js\" defer></script>\n</head>\n<body>\n<main class=\"dk-screen\"><h1 class=\"dk-h1\" data-en=\"Hello\">Xin chào</h1></main>\n</body>\n</html>\n"}},
+      "expect": "allowed"
+    },
+    {
+      "id": "EV-043",
+      "title": "A UI requirement before REQ-064 in build without an approved Figma frame fails the spec check",
+      "source": "REQ-055, REQ-057 (Figma for every UI change before REQ-064; replaces EV-036)",
+      "check": "spec",
+      "input": { "requirement": { "id": "REQ-060", "status": "In build", "intent": "compass/intent/x.md", "design": "compass/design/x.md" }, "files": { "compass/intent/x.md": "Status: Approved (by Christine)\n\n## Business need\nx\n\n## Requirements\n- REQ-060\n", "compass/design/x.md": "# Design\n\nStatus: Approved (by Christine)\n\nREQ-060 — screen sketch only\n" } },
+      "expect": "blocked",
+      "why": "links no Figma frame"
     }
   ]
 }

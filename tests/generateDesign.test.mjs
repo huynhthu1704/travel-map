@@ -86,6 +86,7 @@ test('TC-135: only approved requirements from REQ-064 on are designed this way',
   assert.throws(() => requirementsFor(SPEC, ['REQ-063'], read), /start at REQ-064/);
   assert.throws(() => requirementsFor(SPEC, ['REQ-991'], read), /Draft, not Approved/);
   assert.throws(() => requirementsFor(SPEC, ['REQ-999'], read), /not in compass\/spec.json/);
+  assert.throws(() => requirementsFor({ requirements: [{ ...SPEC.requirements[0], status: 'In build' }] }, ['REQ-990'], read), /In build, not Approved/);
 });
 
 test('TC-135: a passing design is written in the shared format, records route A and is linked in spec.json', async () => {

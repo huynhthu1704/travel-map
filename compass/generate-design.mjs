@@ -46,7 +46,7 @@ export function requirementsFor(spec, ids, read) {
     const r = spec.requirements.find((x) => x.id === id);
     if (!r) throw new Error(`${id} is not in compass/spec.json`);
     if (Number(id.slice(4)) < 64) throw new Error(`${id}: generated designs start at REQ-064 (earlier ones keep Figma)`);
-    if (!['Approved', 'In build'].includes(r.status)) throw new Error(`${id} is ${r.status}, not Approved`);
+    if (r.status !== 'Approved') throw new Error(`${id} is ${r.status}, not Approved (a new design is Draft, so code may not have started)`);
     const intent = r.intent ? read(r.intent) : null;
     return { id, title: r.title, story: r.story, ac: r.ac, intent: r.intent, intentText: intent };
   });

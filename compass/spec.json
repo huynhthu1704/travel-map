@@ -548,6 +548,18 @@
       "reqIds": [
         "REQ-034"
       ]
+    },
+    {
+      "id": "ADR-027",
+      "date": "2026-12-06",
+      "title": "The design Action checks the design itself; CI runs on the approval commit",
+      "status": "Accepted",
+      "context": "A pull request opened by the Compass Design Action (route A, REQ-076) with the built-in GITHUB_TOKEN does not start Compass CI. A personal access token secret would start it, but is one more credential to create, guard and renew.",
+      "decision": "The Action runs the design check, check-spec, the unit tests and the screenshots before it opens the pull request, and uploads the screenshots as a run artifact. No personal access token. The commit that sets Status: Approved starts the normal CI, and merge-pr still requires it to pass. The Product Owner chose this and approved the workflow file in chat on 2026-12-06.",
+      "consequences": "A freshly generated design PR shows no CI checks until the approval commit is pushed; its proof is in the Action run. The ANTHROPIC_API_KEY secret is the only new credential, and only the generate step sees it.",
+      "reqIds": [
+        "REQ-076"
+      ]
     }
   ],
   "requirements": [
@@ -2145,7 +2157,7 @@
       "id": "REQ-076",
       "title": "Generate a design from the portal (route A)",
       "priority": "Should",
-      "status": "Approved",
+      "status": "In build",
       "intent": "compass/intent/2026-12-03-designs-without-figma.md",
       "story": "As the Product Owner, I want the portal to start the design of a requirement I approve there, so that designs are produced without opening a Claude session.",
       "ac": [
@@ -3293,7 +3305,8 @@
         "REQ-076"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing",
+      "file": "tests/generateDesign.test.mjs"
     },
     {
       "id": "TC-136",

@@ -14,7 +14,8 @@ The admin count (REQ-068, REQ-069) comes in a separate PR: it needs a new Firest
 - `src/data/flags.js` — flag `guideChecklist` (defaultOn: false, VI/EN value)
 - `src/i18n.jsx`, `src/i18n-en.js` — the new strings
 - `tests/guideChecklist.test.mjs` — TC-124…127, TC-130 logic; `e2e/guideChecklist.spec.mjs` — the flow in the demo app
-- `compass/spec.json` (REQ-064…067, REQ-070 In build; TC files) and the generated views
+- `compass/spec.json` (TC-124…127, TC-130 files and status) and `compass/tests.md`. The requirements stay Approved
+  in this PR (12-file limit: their status change regenerates two more views); they move on with the admin-count PR
 
 ## Steps
 1. Logic + unit tests. 2. UI behind the flag. 3. UI tests (desktop + phone). 4. Spec, views, all checks.

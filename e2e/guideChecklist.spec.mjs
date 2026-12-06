@@ -7,7 +7,7 @@ const TIP = 'Miễn visa 30 ngày.';
 const btn = (page) => page.getByRole('button', { name: `Thêm vào checklist: ${TIP}` });
 const toast = (page) => page.locator('.toast');
 
-test('REQ-064, REQ-065, REQ-070: every suggestion has its button; pick an editable trip and the item is on its checklist', async ({ page }) => {
+test('REQ-064, REQ-065, REQ-070: every suggestion has its button; pick an editable trip and the item is on its checklist @phone', async ({ page }) => {
   await openApp(page, '#/guide/SG', { flags: FLAGS });
   await expect(page.getByRole('button', { name: /^Thêm vào checklist: / }).first()).toBeVisible();
   await btn(page).focus();

@@ -96,13 +96,13 @@ _Generated from `spec.json`. Unit tests: `npm test` (tests/). UI tests: `npm run
 | TC-121 | Design template, skill and agent knowledge put components on the Components page and each feature in one Figma section | REQ-061 | automated | Passing | tests/design.test.mjs |
 | TC-122 | Push switch: on registers the device, off unregisters it, unsupported/blocked browsers see the how-to text, hidden when the pushNotif flag is off | REQ-062 | automated | Not run | e2e/push.spec.mjs |
 | TC-123 | Push sender: each notification kind and admin broadcast becomes a push with the same text as in the app, in the recipient language; expired subscriptions are removed; a Worker failure never blocks the in-app notification | REQ-063 | automated | Passing (Worker part; app trigger in the next PR) | tests/push.test.mjs |
-| TC-124 | Add a Guide suggestion to a trip checklist in one step (acceptance criteria) | REQ-064 | automated | Not run | — |
-| TC-125 | Choose which trip receives the suggestion (acceptance criteria) | REQ-065 | automated | Not run | — |
-| TC-126 | Block duplicate Guide suggestions on one checklist (acceptance criteria) | REQ-066 | automated | Not run | — |
-| TC-127 | Confirmation and clear error when adding a suggestion (acceptance criteria) | REQ-067 | automated | Not run | — |
+| TC-124 | Add a Guide suggestion to a trip checklist in one step (acceptance criteria) | REQ-064 | automated | Passing | tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs |
+| TC-125 | Choose which trip receives the suggestion (acceptance criteria) | REQ-065 | automated | Passing | tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs |
+| TC-126 | Block duplicate Guide suggestions on one checklist (acceptance criteria) | REQ-066 | automated | Passing | tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs |
+| TC-127 | Confirmation and clear error when adding a suggestion (acceptance criteria) | REQ-067 | automated | Passing | tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs |
 | TC-128 | Admin sees how many Guide suggestions are added to checklists (acceptance criteria) | REQ-068 | automated | Not run | — |
 | TC-129 | Admin count by Guide without personal data (acceptance criteria) | REQ-069 | automated | Not run | — |
-| TC-130 | Make 'Add to checklist' visible on every Guide suggestion (acceptance criteria) | REQ-070 | automated | Not run | — |
+| TC-130 | Make 'Add to checklist' visible on every Guide suggestion (acceptance criteria) | REQ-070 | automated | Passing | tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs |
 | TC-131 | Design kit: instructions, kit and gallery exist, both routes point to INSTRUCTIONS.md, the kit uses only brand tokens and its documented exceptions, and every gallery text has VI + EN | REQ-072 | automated | Passing | tests/designKit.test.mjs |
 | TC-132 | Design check: fails on a missing REQ screen, a colour/font outside the kit, a text without EN, an unnamed control or a missing state; saves 360 px screenshots | REQ-073 | automated | Passing | tests/designCheck.test.mjs |
 | TC-133 | check-spec accepts an approved HTML design for REQ-064 on without a Figma frame; Figma rules still apply before REQ-064 | REQ-074 | automated | Passing | tests/designCheck.test.mjs |

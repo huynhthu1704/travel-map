@@ -3202,7 +3202,8 @@
         "REQ-064"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing",
+      "file": "tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs"
     },
     {
       "id": "TC-125",
@@ -3211,7 +3212,8 @@
         "REQ-065"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing",
+      "file": "tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs"
     },
     {
       "id": "TC-126",
@@ -3220,7 +3222,8 @@
         "REQ-066"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing",
+      "file": "tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs"
     },
     {
       "id": "TC-127",
@@ -3229,7 +3232,8 @@
         "REQ-067"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing",
+      "file": "tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs"
     },
     {
       "id": "TC-128",
@@ -3256,7 +3260,8 @@
         "REQ-070"
       ],
       "type": "automated",
-      "status": "Not run"
+      "status": "Passing",
+      "file": "tests/guideChecklist.test.mjs, e2e/guideChecklist.spec.mjs"
     },
     {
       "id": "TC-131",

@@ -14,10 +14,20 @@ const LAYOUT = /^(margin|padding|gap|row-gap|column-gap|width|height|min-width|m
 const EN_ATTRS = ['aria-label', 'aria-valuetext', 'placeholder', 'title', 'alt', 'value'];
 // Allow-list (rule 2): only these elements and attributes; everything else fails, so no old HTML trick
 // (<font color>, bgcolor, <body style> …) can bring in its own look
+// Only elements that have no browser look of their own once the kit is loaded, or that the kit styles: no <mark>,
+// <hr>, <table>, <progress>, <fieldset> … (they bring browser colours and borders). Headings, links and form
+// fields must carry a kit class (KIT_CLASS_REQUIRED).
 const ELEMENTS = new Set(('html head meta title link script body main header footer nav section article aside div span p ' +
-  'h1 h2 h3 h4 h5 h6 b strong i em small s mark ul ol li dl dt dd a button input label select option textarea img br hr ' +
-  'time figure figcaption table thead tbody tfoot tr th td caption progress meter fieldset legend ' +
+  'h1 h2 h3 b strong i em small ul ol li a button input label select option textarea img br time figure figcaption ' +
   'svg g path circle rect line polyline polygon ellipse').split(' '));
+const KIT_CLASS_REQUIRED = { h1: 'a text style such as dk-h1', h2: 'a text style such as dk-h2', h3: 'a text style such as dk-h3',
+  a: 'dk-back or dk-btn (a plain link is browser blue; only inside .dk-toast is it styled)', button: 'dk-btn, dk-chip, dk-option or dk-switch',
+  select: 'dk-input', textarea: 'dk-input' };
+const TEXT_INPUT = /^(text|search|email|tel|url|number|password|date|time)$/;
+// Attribute values are checked as the browser reads them: no character references (&#…; &colon; …) or control
+// characters that the browser would decode into something else; write the character itself (only &amp; is fine)
+const ENCODED = /&#|&(?!amp;)[a-z][a-z0-9]*;|[\t\n\r\f\v\0\\]/i; // &#104; &#104 &colon; tab, newline, backslash
+const PLAIN_FILE = /^[\w-]+(\.[\w-]+)*\.(png|jpe?g|webp|gif|svg)$/i; // an image file in the design folder
 const GLOBAL_ATTR = /^(class|id|style|role|tabindex|hidden|data-en|data-same|data-en-[a-z-]+|aria-[a-z]+)$/;
 const SVG_GEOMETRY = 'd cx cy r rx ry x y x1 y1 x2 y2 points width height viewbox fill stroke stroke-width stroke-linecap stroke-linejoin fill-rule clip-rule';
 const TAG_ATTRS = {
@@ -84,7 +94,6 @@ export function tokens(html) {
 
 const SVG_PAINT = /^(fill|stroke|color|stop-color|flood-color|lighting-color)$/;
 const SVG_OK = /^(none|currentcolor|transparent)$/i;
-const EXTERNAL = /^([a-z][\w+.-]*:|\/\/)/i; // http:, https:, data:, javascript:, //host …
 
 /** Problems in one screen file (rules 2–4 and 6 of INSTRUCTIONS.md). */
 export function screenProblems(name, html) {
@@ -113,8 +122,9 @@ export function screenProblems(name, html) {
     for (const d of t.dup) add(`<${t.tag}> has the attribute ${d} twice`);
     for (const [a, v] of t.attrs) {
       if (/^on/.test(a)) add(`inline event handler ${a}= — designs have no scripts of their own`);
-      if (/^(src|srcset|href|poster|data|action|xlink:href)$/.test(a) && t.tag !== 'a' && !(t.tag === 'link' && v === KIT_CSS) && !(t.tag === 'script' && v === KIT_JS) && (EXTERNAL.test(v) || v.includes('..'))) add(`<${t.tag} ${a}="${v.slice(0, 60)}"> loads a file from outside the design folder`);
-      if (t.tag === 'a' && a === 'href' && !/^#/.test(v)) add(`<a href="${v.slice(0, 60)}"> — links in a design point to "#"`);
+      if (ENCODED.test(v) && !/^(data-en|data-same|content)/.test(a)) add(`<${t.tag} ${a}="${v.slice(0, 60)}"> contains an encoded or control character — write the character itself`);
+      if (t.tag === 'img' && a === 'src' && !PLAIN_FILE.test(v)) add(`<img src="${v.slice(0, 60)}"> — an image is a plain file name in the design folder (e.g. map.png)`);
+      if (t.tag === 'a' && a === 'href' && !/^#[\w-]*$/.test(v)) add(`<a href="${v.slice(0, 60)}"> — links in a design point to "#"`);
     }
   }
 
@@ -163,7 +173,10 @@ export function screenProblems(name, html) {
     }
     if (inSvg) for (const [a, v] of attrs) if (SVG_PAINT.test(a) && !SVG_OK.test(v.trim())) add(`<${tag} ${a}="${v}"> uses a raw colour — icons use currentColor`);
     if (tag === 'svg' && attrs.get('aria-hidden') !== 'true' && !attrs.get('aria-label')) add('an <svg> needs aria-hidden="true" or aria-label');
-    for (const a of EN_ATTRS) if (attrs.get(a) && !SAME.test(attrs.get(a)) && !attrs.has('data-same') && !(attrs.get(`data-en-${a}`) || '').trim()) add(`${a}="${attrs.get(a)}" has no data-en-${a}`);
+    const need = KIT_CLASS_REQUIRED[tag] || (tag === 'input' && TEXT_INPUT.test(attrs.get('type') || 'text') && 'dk-input');
+    if (need && !(attrs.get('class') || '').split(/\s+/).some((c) => c.startsWith('dk-')) && !(tag === 'a' && stack.some((e) => /\bdk-toast\b/.test(e.attrs.get('class') || '')))) add(`<${tag}> needs a kit class: ${need}`);
+    for (const a of EN_ATTRS) if (a === 'value' && !(tag === 'textarea' || (tag === 'input' && TEXT_INPUT.test(attrs.get('type') || 'text')))) continue; // not shown to the user
+    else if (attrs.get(a) && !SAME.test(attrs.get(a)) && !attrs.has('data-same') && !(attrs.get(`data-en-${a}`) || '').trim()) add(`${a}="${attrs.get(a)}" has no data-en-${a}`);
     if (tag === 'img' && !attrs.has('alt')) add('an <img> needs alt (alt="" when decorative)');
     if (/^(input|select|textarea)$/.test(tag) && attrs.get('type') !== 'hidden' && !attrs.get('aria-label') && !attrs.get('aria-labelledby') && !(attrs.get('id') && labelFor.has(attrs.get('id')))) add(`<${tag}> has no name (label for=, aria-label or aria-labelledby)`);
     const role = attrs.get('role');
@@ -174,7 +187,7 @@ export function screenProblems(name, html) {
     stack.push({ tag, attrs, inSvg, named: false });
   }
   while (stack.length) closeEl(stack.pop());
-  for (const t of missing) add(`text "${t.slice(0, 60)}" has no data-en (English) on its element`);
+  for (const t of missing) add(`text "${t.slice(0, 60)}" has no data-en (English) on its element — or data-same when it is a name that is the same in both languages`);
   return [...new Set(p)];
 }
 

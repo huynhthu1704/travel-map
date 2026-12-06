@@ -30,8 +30,10 @@ Design: none: process change, no app screens
 - REQ-064…070 (Guides) are Approved with the portal's Figma-era design `compass/design/F-001.md`; they cannot go
   In build until their HTML design is generated (step 5), which is the intent.
 - Statuses of REQ-073/074 stay Approved in this PR (no spec/view churn, 12-file limit); set to Done in the next PR.
-- The check is regex-based, not a full HTML parser: it is strict on the kit format the instructions prescribe;
-  anything it cannot read fails rather than passes.
+- The check reads HTML with its own small tokenizer, not a full parser. To stay safe it is an **allow-list**
+  (chosen by Christine on 2026-12-06 after three review rounds found deny-list gaps): only the kit's elements and
+  attributes pass, the page shell (`<html>`, `<body>`) takes no attributes but `lang`, and anything it cannot read
+  (a stray `<`, a closing tag that closes nothing) fails rather than passes.
 
 ## Proof
 - `npm test` (TC-132, TC-133, evals 41/41), `node compass/check-spec.mjs`, `node compass/check-guardrails.mjs origin/main`,

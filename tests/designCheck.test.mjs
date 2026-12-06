@@ -112,6 +112,20 @@ test('TC-132: no way around the kit (quotes, letter case, icons, remote files)',
   expectFail(withScreen(HOME, { head: '\n  <meta http-equiv="refresh" content="0;url=https://example.com">' }), /http-equiv/, 'redirect');
   expectFail(withScreen(`${HOME}<div class="dk-stack" style="gap: 13px"></div>`), /spacing uses the tokens/, 'spacing outside the tokens');
   assert.deepEqual(check(withScreen(`${HOME}<nav class="dk-inline" style="margin: 0 calc(-1 * var(--spacing-lg)); padding-top: var(--spacing-md); width: 100%"><span class="dk-caption" data-en="Profile > Settings">Hồ sơ > Cài đặt</span></nav>`)), [], 'a ">" in a text and token spacing are fine');
+  // allow-list: only the kit's elements and attributes; the page shell stays plain
+  const shell = (from, to) => ({ ...good(), [`${DIR}/SCR-1-guide.html`]: screen(HOME).replace(from, to) });
+  expectFail(shell('<body>', '<body style="background:red;padding:13px" class="mine">'), /<body> may not have the attribute style/, 'styled body');
+  expectFail(shell('<html lang="vi">', '<html lang="vi" style="background:red">'), /<html> may not have the attribute style/, 'styled html');
+  expectFail(shell('<body>', '<body background="https://example.com/x.png" text="red" bgcolor="red">'), /<body> may not have the attribute (background|text|bgcolor)/, 'old body colours');
+  expectFail(withScreen(`${HOME}<font color="red" data-en="Hi">Chào</font>`), /<font> is not allowed/, 'font tag');
+  expectFail(withScreen(`${HOME}<table class="dk-card" bgcolor="red" border="3"><tr><td data-en="Hi">Chào</td></tr></table>`), /<table> may not have the attribute bgcolor/, 'table colours');
+  expectFail(withScreen(`${HOME}<p class="dk-body" data-en="Hi" style="color:red>Chào</p>`), /not a readable tag/, 'unclosed quote');
+  expectFail(shell('<body>', '<body>Chào'), /"Chào" has no data-en/, 'text right after <body>');
+  expectFail(withScreen(`${HOME}<div class="dk-stack"></span>Chào</div>`), /<\/span> closes nothing/, 'stray closing tag');
+  expectFail(withScreen(`${HOME}<svg viewBox="0 0 2 2" aria-hidden="true"><foreignObject><p>Chào</p></foreignObject></svg>`), /<foreignobject> is not allowed/, 'foreignObject');
+  expectFail(withScreen(`${HOME}<input class="dk-input" aria-label="Tên" data-en-aria-label="Name" value="Chuyến đi Bali">`), /value="Chuyến đi Bali" has no data-en-value/, 'value without English');
+  expectFail(withScreen(`${HOME}<div class="dk-stack" role="progressbar" aria-label="Tiến độ" data-en-aria-label="Progress" aria-valuetext="Một nửa"></div>`), /aria-valuetext="Một nửa" has no data-en-aria-valuetext/, 'aria-valuetext without English');
+  assert.deepEqual(check(withScreen(`${HOME}<progress class="dk-grow" value="3" max="10" aria-label="Đã xong" data-en-aria-label="Done"></progress>`)), [], 'numbers need no English');
   // no false positive: a line break inside a translated text
   assert.deepEqual(check(withScreen(`${HOME}<p class="dk-body" data-en="Line one, line two">Dòng một,<br>dòng hai</p>`)), []);
 });

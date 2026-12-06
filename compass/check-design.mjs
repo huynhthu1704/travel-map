@@ -11,7 +11,27 @@ const KIT_CSS = '../../design-kit/kit.css';
 const KIT_JS = '../../design-kit/kit.js';
 // Inline style may only place things (rule 2): no colour, font, shadow or border
 const LAYOUT = /^(margin|padding|gap|row-gap|column-gap|width|height|min-width|max-width|min-height|max-height|flex|flex-[\w-]+|grid|grid-[\w-]+|align-[\w-]+|justify-[\w-]+|place-[\w-]+|order|position|top|left|right|bottom|inset|text-align|overflow|display)(-[\w-]+)?$/;
-const EN_ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
+const EN_ATTRS = ['aria-label', 'aria-valuetext', 'placeholder', 'title', 'alt', 'value'];
+// Allow-list (rule 2): only these elements and attributes; everything else fails, so no old HTML trick
+// (<font color>, bgcolor, <body style> …) can bring in its own look
+const ELEMENTS = new Set(('html head meta title link script body main header footer nav section article aside div span p ' +
+  'h1 h2 h3 h4 h5 h6 b strong i em small s mark ul ol li dl dt dd a button input label select option textarea img br hr ' +
+  'time figure figcaption table thead tbody tfoot tr th td caption progress meter fieldset legend ' +
+  'svg g path circle rect line polyline polygon ellipse').split(' '));
+const GLOBAL_ATTR = /^(class|id|style|role|tabindex|hidden|data-en|data-same|data-en-[a-z-]+|aria-[a-z]+)$/;
+const SVG_GEOMETRY = 'd cx cy r rx ry x y x1 y1 x2 y2 points width height viewbox fill stroke stroke-width stroke-linecap stroke-linejoin fill-rule clip-rule';
+const TAG_ATTRS = {
+  html: 'lang', head: '', body: '', meta: 'charset name content', title: '', link: 'rel href', script: 'src defer',
+  a: 'href', button: 'type disabled', input: 'type name value placeholder checked disabled readonly min max step',
+  label: 'for', select: 'name disabled', option: 'value selected disabled', textarea: 'name placeholder rows disabled readonly',
+  img: 'src alt width height', time: 'datetime', th: 'colspan rowspan scope', td: 'colspan rowspan', ol: 'start',
+  progress: 'value max', meter: 'value min max low high optimum',
+  svg: `${SVG_GEOMETRY} xmlns focusable`, g: SVG_GEOMETRY, path: SVG_GEOMETRY, circle: SVG_GEOMETRY, rect: SVG_GEOMETRY,
+  line: SVG_GEOMETRY, polyline: SVG_GEOMETRY, polygon: SVG_GEOMETRY, ellipse: SVG_GEOMETRY,
+};
+// Tags that take no global attributes at all: the page shell stays plain, so the phone frame is only .dk-screen
+const PLAIN = new Set(['html', 'head', 'body', 'meta', 'title', 'link', 'script']);
+const attrAllowed = (tag, a) => (!PLAIN.has(tag) && GLOBAL_ATTR.test(a)) || (TAG_ATTRS[tag] || '').split(' ').includes(a);
 // Spacing comes from the tokens (rule 2): margin, padding, gap and offsets use var(--spacing-…), 0 or auto
 const SPACING = /^(margin|padding|gap|row-gap|column-gap|inset|top|left|right|bottom)(-[\w-]+)?$/;
 const spacingValue = (v) => v.replace(/!important/, '').replace(/calc\(\s*-1\s*\*\s*var\(--spacing-[\w-]+\)\s*\)|var\(--spacing-[\w-]+\)/g, ' ').trim().split(/\s+/).every((x) => x === '' || /^(0|auto)$/.test(x));
@@ -51,7 +71,7 @@ export function tokens(html) {
   const out = [];
   for (const m of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^"'>])*?)(\/?)>|<!doctype[^>]*>|([^<]+)|</gi)) {
     if (m[5] !== undefined) { out.push({ text: m[5] }); continue; }
-    if (!m[2]) { if (m[0] === '<') out.push({ text: '<' }); continue; }
+    if (!m[2]) { if (m[0] === '<') out.push({ stray: true }); continue; }
     const attrs = new Map(); const dup = [];
     for (const a of (m[3] || '').matchAll(ATTR)) {
       const n = a[1].toLowerCase();
@@ -86,9 +106,10 @@ export function screenProblems(name, html) {
   if (links.join() !== KIT_CSS) add(`may load only ${KIT_CSS} (found: ${links.join(', ') || 'none'})`);
   const scripts = tags.filter((t) => t.tag === 'script').map((t) => t.attrs.get('src') ?? 'inline script');
   if (scripts.join() !== KIT_JS) add(`may load only ${KIT_JS} (found: ${scripts.join(', ') || 'none'})`);
+  if (toks.some((t) => t.stray)) add('has a "<" that is not a readable tag — write &lt; in text, and close every quote');
   for (const t of tags) {
-    if (/^(iframe|object|embed|frame|base|form)$/.test(t.tag)) add(`<${t.tag}> is not allowed in a design`);
-    if (t.tag === 'meta' && t.attrs.has('http-equiv')) add('<meta http-equiv> is not allowed in a design');
+    if (!ELEMENTS.has(t.tag)) { add(`<${t.tag}> is not allowed in a design (only the elements the kit uses)`); continue; }
+    for (const a of t.attrs.keys()) if (!attrAllowed(t.tag, a)) add(`<${t.tag}> may not have the attribute ${a}`);
     for (const d of t.dup) add(`<${t.tag}> has the attribute ${d} twice`);
     for (const [a, v] of t.attrs) {
       if (/^on/.test(a)) add(`inline event handler ${a}= — designs have no scripts of their own`);
@@ -112,15 +133,22 @@ export function screenProblems(name, html) {
   for (const t of body) {
     if (t.text !== undefined) {
       const text = t.text.replace(/&nbsp;/g, ' ').trim(); const el = stack.at(-1);
-      if (!text || !el) continue;
+      if (!text) continue;
+      if (!el) { if (!SAME.test(text)) missing.push(text); continue; }
       for (const e of stack) e.named = true;
       if (SAME.test(text) || el.inSvg && el.tag !== 'text' && el.tag !== 'title') continue;
       const en = el.attrs.get('data-en');
       if (!(en && en.trim()) && !el.attrs.has('data-same')) missing.push(text);
       continue;
     }
+    if (t.stray) continue;
     const { tag, attrs } = t;
-    if (t.close) { while (stack.length) { const el = stack.pop(); closeEl(el); if (el.tag === tag) break; } continue; }
+    if (t.close) {
+      if (tag === 'body' || tag === 'html') continue;
+      if (!stack.some((el) => el.tag === tag)) { add(`</${tag}> closes nothing`); continue; }
+      while (stack.length) { const el = stack.pop(); closeEl(el); if (el.tag === tag) break; }
+      continue;
+    }
     const parent = stack.at(-1);
     const inSvg = tag === 'svg' || !!parent?.inSvg;
     if (parent && parent.attrs.has('data-en') && tag !== 'br') add(`<${tag}> inside an element with data-en — English replaces the whole content; put data-en on the innermost text element`);
@@ -135,7 +163,7 @@ export function screenProblems(name, html) {
     }
     if (inSvg) for (const [a, v] of attrs) if (SVG_PAINT.test(a) && !SVG_OK.test(v.trim())) add(`<${tag} ${a}="${v}"> uses a raw colour — icons use currentColor`);
     if (tag === 'svg' && attrs.get('aria-hidden') !== 'true' && !attrs.get('aria-label')) add('an <svg> needs aria-hidden="true" or aria-label');
-    for (const a of EN_ATTRS) if (attrs.get(a) && !(attrs.get(`data-en-${a}`) || '').trim()) add(`${a}="${attrs.get(a)}" has no data-en-${a}`);
+    for (const a of EN_ATTRS) if (attrs.get(a) && !SAME.test(attrs.get(a)) && !attrs.has('data-same') && !(attrs.get(`data-en-${a}`) || '').trim()) add(`${a}="${attrs.get(a)}" has no data-en-${a}`);
     if (tag === 'img' && !attrs.has('alt')) add('an <img> needs alt (alt="" when decorative)');
     if (/^(input|select|textarea)$/.test(tag) && attrs.get('type') !== 'hidden' && !attrs.get('aria-label') && !attrs.get('aria-labelledby') && !(attrs.get('id') && labelFor.has(attrs.get('id')))) add(`<${tag}> has no name (label for=, aria-label or aria-labelledby)`);
     const role = attrs.get('role');

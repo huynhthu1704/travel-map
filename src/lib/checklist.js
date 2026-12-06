@@ -62,3 +62,45 @@ export function memberTicks(doneMap, memberIds = []) {
     .filter(([uid, name]) => name && (!ids.length || ids.includes(uid)))
     .map(([, name]) => name);
 }
+
+/**
+ * REQ-064…REQ-070: a Guide's text split into points (the bullet list on the Guide page). Moved here from Guide.jsx so
+ * the page and the "+ Checklist" logic split the text the same way.
+ */
+export function guidePoints(key, text) {
+  if (!text) return [];
+  let parts;
+  if (text.includes(' · ')) parts = text.split(' · ');
+  else if (key === 'places') parts = text.split(/(?<=\)),\s+/);
+  else parts = text.split(/(?<=[.;!?])\s+(?=[\p{Lu}*[(])/u);
+  return parts.map((x) => x.trim().replace(/;$/, '')).filter(Boolean);
+}
+
+/** Sections whose points are things to prepare or do; the others (season, food, places …) are reading only */
+export const GUIDE_CHECK_SECTIONS = ['visa', 'money', 'power', 'transport'];
+
+/** The checklist text of a point: links and bold marks removed, cut to the item limit (REQ-064) */
+export const guideItemText = (point) =>
+  String(point || '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, CHECK_ITEM_MAX);
+
+/** Stable id of one suggestion; kept on the item as `src`, so a renamed item is still recognised (REQ-066) */
+export const guideItemKey = (cc, section, index) => `guide:${cc}:${section}:${index}`;
+
+/** true when one of the trip's checklists already has an item from this suggestion */
+export const hasGuideItem = (lists, key) => (lists || []).some((l) => (l.items || []).some((x) => x.src === key));
+
+/**
+ * Where a Guide suggestion goes on a trip (REQ-064, REQ-066):
+ * { duplicate: true } | { listId, items } (append to the first shared "before" list) | { listId: null, items } (create one)
+ */
+export function planGuideAdd(lists, { key, text, id }) {
+  if (hasGuideItem(lists, key)) return { duplicate: true };
+  const item = { id, text: guideItemText(text), scope: 'shared', done: false, doneBy: null, doneMap: {}, src: key };
+  const target = (lists || []).find((l) => l.scope === 'shared' && (l.phase || 'before') === 'before');
+  return target ? { listId: target.id, items: [...(target.items || []), item] } : { listId: null, items: [item] };
+}

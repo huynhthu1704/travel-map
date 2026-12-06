@@ -409,3 +409,28 @@
   line-height: 1.35;
   text-align: center;
 }
+
+/* REQ-064…REQ-070: Guide suggestions with their own "+ Checklist" button */
+.guide-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guide-check {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) 0;
+  border-top: 1px solid var(--color-border-default);
+}
+.guide-check:first-child {
+  border-top: 0;
+}
+.guide-check .btn {
+  flex: none;
+  min-height: 44px;
+}
+.guide-check .btn--done {
+  background: var(--mint-100);
+  color: var(--color-text-primary);
+}

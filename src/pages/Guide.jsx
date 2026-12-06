@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import GearPromo from '../components/GearPromo';
 import { useApp } from '../AppContext';
@@ -16,6 +16,8 @@ import { useWikiThumb } from '../lib/placeImage';
 import GuideCostCalc from '../components/GuideCostCalc';
 import { LINK_CATS } from '../data/guideLinkCats';
 import { useI18n as useI18nSpeak } from '../i18n';
+import { guidePoints, GUIDE_CHECK_SECTIONS, guideItemKey, guideItemText, planGuideAdd, hasGuideItem } from '../lib/checklist';
+import { canEditTrip } from '../lib/tripAccess';
 import '../styles/pages/guide.css';
 
 /** Đọc to bằng giọng bản địa (Web Speech API của trình duyệt) */
@@ -156,14 +158,7 @@ function Rich({ text, speak }) {
 }
 
 /** Tách đoạn dài thành các ý ngắn để dễ đọc: theo câu, theo dấu "·", và theo từng địa điểm "A (…), B (…)" */
-function toPoints(key, text) {
-  if (!text) return [];
-  let parts;
-  if (text.includes(' · ')) parts = text.split(' · ');
-  else if (key === 'places') parts = text.split(/(?<=\)),\s+/);
-  else parts = text.split(/(?<=[.;!?])\s+(?=[\p{Lu}*[(])/u);
-  return parts.map((x) => x.trim().replace(/;$/, '')).filter(Boolean);
-}
+const toPoints = guidePoints;
 
 /** #/guide và #/guide/<cc> — Cẩm nang du lịch châu Á */
 export default function GuidePage() {
@@ -246,6 +241,7 @@ function CountryGuide({ g, onBack }) {
               {s.key === 'emergency' && <EmergencyList cc={g.cc} />}
               {(() => {
                 const pts = toPoints(s.key, L(g[s.key]));
+                if (can('guideChecklist') && GUIDE_CHECK_SECTIONS.includes(s.key)) return <GuideCheckRows cc={g.cc} section={s.key} points={pts} />;
                 return pts.length > 1 ? (
                   <ul className="guide-points">
                     {pts.map((x, k) => (
@@ -362,6 +358,138 @@ function AddSpotModal({ cc, spot, onClose }) {
           ＋ {t('guide.createTrip')} ↗
         </a>
         <small className="muted">{t('guide.newTabHint')}</small>
+      </div>
+    </Modal>
+  );
+}
+
+/**
+ * REQ-064…REQ-067, REQ-070: each suggestion of a practical section with its own "+ Checklist" button.
+ * One editable trip → added straight away; more → the trip sheet; none → the sheet's "create a trip" state.
+ */
+function GuideCheckRows({ cc, section, points }) {
+  const { t } = useI18n();
+  const { user, trips, requireLogin } = useApp();
+  const [added, setAdded] = useState({}); // key → true once added (or found already there) this visit
+  const [sheet, setSheet] = useState(null); // { key, text }
+  const add = useGuideAdd();
+  const editable = (trips || []).filter((tr) => canEditTrip(tr, user?.uid));
+  const tap = (key, text) =>
+    requireLogin(async () => {
+      if (editable.length === 1) {
+        if (await add(editable[0], key, text)) setAdded((a) => ({ ...a, [key]: true }));
+      } else setSheet({ key, text });
+    }, t('guide.check.login'));
+  return (
+    <>
+      <ul className="guide-checks">
+        {points.map((p, i) => {
+          const key = guideItemKey(cc, section, i);
+          const text = guideItemText(p);
+          return (
+            <li key={key} className="guide-check">
+              <span className="grow">
+                <Rich text={p} />
+              </span>
+              <button
+                type="button"
+                className={`btn btn--sm ${added[key] ? 'btn--done' : 'btn--soft'}`}
+                aria-label={t(added[key] ? 'guide.check.addedFor' : 'guide.check.addFor', { text })}
+                onClick={() => tap(key, text)}
+              >
+                {added[key] ? `✓ ${t('guide.check.added')}` : `＋ ${t('guide.check.btn')}`}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {sheet && (
+        <GuideCheckSheet
+          suggestion={sheet}
+          trips={editable}
+          add={add}
+          onDone={(ok) => (ok && setAdded((a) => ({ ...a, [sheet.key]: true })), setSheet(null))}
+        />
+      )}
+    </>
+  );
+}
+
+/** Adds one suggestion to one trip; true when it is on the checklist afterwards (added now or already there) */
+function useGuideAdd() {
+  const { t } = useI18n();
+  const { user, api, notify } = useApp();
+  return async (trip, key, text) => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('offline');
+      const lists = await api.getChecklists(trip.id, user.uid);
+      const plan = planGuideAdd(lists, { key, text, id: Math.random().toString(36).slice(2, 10) });
+      if (plan.duplicate) {
+        notify(t('guide.check.already', { trip: trip.name }));
+        return true;
+      }
+      if (plan.listId) await api.updateChecklist(trip.id, plan.listId, { items: plan.items });
+      else await api.addChecklist(user, trip.id, { title: t('guide.check.listTitle'), phase: 'before', scope: 'shared', items: plan.items });
+      notify(t('guide.check.done', { trip: trip.name }));
+      return true;
+    } catch {
+      // Nothing was saved: say so and what to do; the button stays "+ Checklist", so tapping it again retries
+      notify(t('guide.check.error'), 'error');
+      return false;
+    }
+  };
+}
+
+/** REQ-065, REQ-066: pick the trip; trips that already have the suggestion are shown but cannot be picked */
+function GuideCheckSheet({ suggestion, trips, add, onDone }) {
+  const { t } = useI18n();
+  const { api, user } = useApp();
+  const [has, setHas] = useState({}); // tripId → already on its checklist
+  const [busy, setBusy] = useState('');
+  useEffect(() => {
+    let live = true;
+    trips.forEach((tr) =>
+      api
+        .getChecklists(tr.id, user?.uid)
+        .then((ls) => live && setHas((h) => ({ ...h, [tr.id]: hasGuideItem(ls, suggestion.key) })))
+        .catch(() => {}),
+    );
+    return () => {
+      live = false;
+    };
+  }, [trips, api, user?.uid, suggestion.key]);
+  const pick = async (tr) => {
+    setBusy(tr.id);
+    const ok = await add(tr, suggestion.key, suggestion.text);
+    setBusy('');
+    if (ok) onDone(true);
+  };
+  return (
+    <Modal onClose={() => onDone(false)} title={t(trips.length ? 'guide.check.pick' : 'guide.check.noTrip')}>
+      <div className="stack">
+        {trips.length ? (
+          <>
+            <p className="small muted">“{suggestion.text}”</p>
+            {trips.map((tr) => (
+              <button key={tr.id} type="button" className="btn btn--soft guide-trip" disabled={!!busy || has[tr.id]} onClick={() => pick(tr)}>
+                <span>{tr.emoji || '🧳'}</span> <b>{tr.name}</b>
+                {has[tr.id] && <small className="muted"> · {t('guide.check.onList')}</small>}
+                {busy === tr.id && <span className="muted"> …</span>}
+              </button>
+            ))}
+            <small className="muted">{t('guide.check.onlyEditable')}</small>
+          </>
+        ) : (
+          <>
+            <p>{t('guide.check.noTripHint')}</p>
+            <a className="btn btn--primary guide-newtrip" href="#/trips?new=1" target="_blank" rel="noopener">
+              ＋ {t('guide.createTrip')} ↗
+            </a>
+          </>
+        )}
+        <button type="button" className="btn btn--ghost" onClick={() => onDone(false)}>
+          {t('pick.cancel')}
+        </button>
       </div>
     </Modal>
   );

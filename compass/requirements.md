@@ -73,7 +73,7 @@ _Generated from `spec.json`. REQ-101 and up are the baseline (features built bef
 | REQ-073 | Automatic design check with screenshots | — | Must | Done | TC-132 |
 | REQ-074 | Designs no longer need Figma for new requirements | — | Must | Done | TC-133 |
 | REQ-075 | Generate a design in a Claude session (route B) | — | Must | In build | TC-134 |
-| REQ-076 | Generate a design from the portal (route A) | — | Should | Approved | TC-135 |
+| REQ-076 | Generate a design from the portal (route A) | — | Should | In build | TC-135 |
 | REQ-101 | Sign in with Google | — | Must | Done | TC-101 |
 | REQ-102 | Consent, privacy policy and terms | — | Must | Done | TC-101 |
 | REQ-103 | Download my data and delete my account | — | Must | Done | TC-101 |

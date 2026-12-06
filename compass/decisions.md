@@ -30,6 +30,7 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 | ADR-024 | 2026-12-03 | Restore the full spec after the portal overwrite; portal requirements renumbered | Accepted | REQ-047, REQ-025, REQ-064, REQ-065, REQ-066, REQ-067, REQ-068, REQ-069, REQ-070 |
 | ADR-025 | 2026-12-03 | Designs without Figma from REQ-064 on, one generator for the portal and Claude sessions | Accepted | REQ-072, REQ-073, REQ-074, REQ-075, REQ-076, REQ-057, REQ-061 |
 | ADR-026 | 2026-11-27 | The deploy rollback pages through recent deploy runs | Accepted | REQ-034 |
+| ADR-027 | 2026-12-06 | The design Action checks the design itself; CI runs on the approval commit | Accepted | REQ-076 |
 
 ## ADR-001 — Static site on GitHub Pages with Firebase on the free Spark plan
 
@@ -290,3 +291,13 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 **Decision.** The rollback reads successful Compass Deploy runs 100 per page, up to 5 pages, newest first, and redeploys the first commit (other than the failed one) whose smoke test passed. The Product Owner approved changing the protected workflow in chat on 2026-11-27.
 
 **Consequences.** A rollback can make more GitHub API calls (one per skipped run it passes); the 5-page cap keeps the worst case at about 505 calls, under the workflow token limit. If no good run is found in 500 runs it still opens a bug and a manual redeploy is needed.
+
+## ADR-027 — The design Action checks the design itself; CI runs on the approval commit
+
+**Status:** Accepted · **Date:** 2026-12-06 · **Requirements:** REQ-076
+
+**Context.** A pull request opened by the Compass Design Action (route A, REQ-076) with the built-in GITHUB_TOKEN does not start Compass CI. A personal access token secret would start it, but is one more credential to create, guard and renew.
+
+**Decision.** The Action runs the design check, check-spec, the unit tests and the screenshots before it opens the pull request, and uploads the screenshots as a run artifact. No personal access token. The commit that sets Status: Approved starts the normal CI, and merge-pr still requires it to pass. The Product Owner chose this and approved the workflow file in chat on 2026-12-06.
+
+**Consequences.** A freshly generated design PR shows no CI checks until the approval commit is pushed; its proof is in the Action run. The ANTHROPIC_API_KEY secret is the only new credential, and only the generate step sees it.

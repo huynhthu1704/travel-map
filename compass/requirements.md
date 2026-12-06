@@ -717,7 +717,7 @@ As a traveller, I want the app to stop me adding the same Guide suggestion twice
 
 Intent: [compass/intent/F-001.md](../compass/intent/F-001.md)
 
-Design: [compass/design/F-001.md](../compass/design/F-001.md)
+Design: [compass/design/2026-12-06-guide-checklist-feedback/design.md](../compass/design/2026-12-06-guide-checklist-feedback/design.md)
 
 - Given a trip's checklist already contains an item added from suggestion X · When I add suggestion X to the same trip again · Then no second item is created and I see a message that it is already on the checklist
 - Given suggestion X is already on trip A's checklist · When I add suggestion X to trip B · Then the item is added to trip B
@@ -729,7 +729,7 @@ As a traveller, I want to be told whether my suggestion was added or why it fail
 
 Intent: [compass/intent/F-001.md](../compass/intent/F-001.md)
 
-Design: [compass/design/F-001.md](../compass/design/F-001.md)
+Design: [compass/design/2026-12-06-guide-checklist-feedback/design.md](../compass/design/2026-12-06-guide-checklist-feedback/design.md)
 
 - Given the add succeeds · When the item is saved · Then I see a confirmation naming the trip within the same screen and the suggestion's action changes to an 'Added' state
 - Given the add cannot be saved (for example the device is offline or the save is rejected) · When I activate 'Add to checklist' · Then I see an error message that states the item was not added and what I can do next, and no item appears on the checklist
@@ -741,7 +741,7 @@ As an Admin, I want to see how many Guide suggestions travellers add to checklis
 
 Intent: [compass/intent/F-001.md](../compass/intent/F-001.md)
 
-Design: [compass/design/F-001.md](../compass/design/F-001.md)
+Design: [compass/design/2026-12-06-guide-checklist-feedback/design.md](../compass/design/2026-12-06-guide-checklist-feedback/design.md)
 
 - Given travellers have added Guide suggestions · When an Admin opens Insights · Then the total number of suggestions added is shown for a selectable period (last 7 days, last 30 days, all time)
 - Given a suggestion add is blocked as a duplicate or fails with an error · When the count is calculated · Then that attempt is not counted
@@ -753,7 +753,7 @@ As an Admin, I want the count broken down by Guide while hiding who added what, 
 
 Intent: [compass/intent/F-001.md](../compass/intent/F-001.md)
 
-Design: [compass/design/F-001.md](../compass/design/F-001.md)
+Design: [compass/design/2026-12-06-guide-checklist-feedback/design.md](../compass/design/2026-12-06-guide-checklist-feedback/design.md)
 
 - Given suggestions were added from several Guides · When an Admin views the count · Then each Guide is listed with its number of adds
 - Given the stored count data · When it is inspected or exported · Then it contains no user id, name, email or trip id, only Guide, date and count
@@ -765,7 +765,7 @@ As a traveller reading a Guide, I want to see the 'Add to checklist' action next
 
 Intent: [compass/intent/F-001.md](../compass/intent/F-001.md)
 
-Design: [compass/design/F-001.md](../compass/design/F-001.md)
+Design: [compass/design/2026-12-06-guide-checklist-feedback/design.md](../compass/design/2026-12-06-guide-checklist-feedback/design.md)
 
 - Given I open a Guide that has suggestions · When the page loads · Then each suggestion shows an 'Add to checklist' action without opening any menu
 - Given I use only a keyboard or a screen reader · When I move through a suggestion · Then the action can be reached and activated by keyboard and has an accessible name that includes the suggestion text (REQ-025 baseline)

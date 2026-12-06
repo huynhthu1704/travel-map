@@ -693,7 +693,7 @@ As a traveller who owns a trip, I want to add a suggestion I read in a Guide to 
 
 Intent: [compass/intent/F-001.md](../compass/intent/F-001.md)
 
-Design: [compass/design/F-001.md](../compass/design/F-001.md)
+Design: [compass/design/2026-12-06-guide-add-to-checklist/design.md](../compass/design/2026-12-06-guide-add-to-checklist/design.md)
 
 - Given I view a Guide suggestion and have a trip selected · When I activate 'Add to checklist' once · Then a new unticked checklist item with the suggestion's text appears on that trip's checklist without a page reload
 - Given the suggestion text is longer than the checklist item limit of 120 characters (CHECK_ITEM_MAX in src/lib/checklist.js) · When I add it · Then the item is saved truncated to 120 characters and the add succeeds
@@ -705,7 +705,7 @@ As a traveller with several trips, I want to pick the trip a suggestion goes to,
 
 Intent: [compass/intent/F-001.md](../compass/intent/F-001.md)
 
-Design: [compass/design/F-001.md](../compass/design/F-001.md)
+Design: [compass/design/2026-12-06-guide-add-to-checklist/design.md](../compass/design/2026-12-06-guide-add-to-checklist/design.md)
 
 - Given I own two or more trips · When I activate 'Add to checklist' on a suggestion · Then I am asked to choose a trip before anything is saved, and the item is added only to the chosen trip
 - Given I have no trip yet · When I activate 'Add to checklist' · Then I see a message that I need a trip first with an action to create one, and no item is saved

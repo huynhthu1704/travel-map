@@ -1,6 +1,6 @@
 # Intent: Share the year recap to Facebook, Instagram and other social apps
 
-Status: Draft
+Status: Approved (by Christine, 2026-12-07)
 Requested: 2026-12-07 by Christine, in a Claude Code chat
 
 ## What we want
@@ -43,4 +43,6 @@ How many recaps are shared (share sheet completed) versus only saved — no targ
 - Changing the recap layouts themselves.
 
 ## Requirements
-<filled after approval>
+- REQ-077 — Share a recap image or video to social apps from the phone's share sheet (#177)
+- REQ-078 — Share a recap to Facebook or Instagram from a computer (#178)
+- REQ-079 — Recap videos in a format social apps accept (#179)

@@ -474,7 +474,7 @@ function WorldPanel() {
   return (
     <div className="stack">
       <div>
-        <p className="eyebrow">{t('world.eyebrow', { name: user ? user.name.split(' ').slice(-1)[0] : t('world.you') })}</p>
+        <p className="eyebrow">{user ? t('world.eyebrow', { name: user.name.split(' ').slice(-1)[0] }) : t('world.eyebrowYou')}</p>
         <h1 className="h2">{t('world.title')}</h1>
       </div>
       <div className="home-tabs" data-tour="home-tabs" role="tablist">

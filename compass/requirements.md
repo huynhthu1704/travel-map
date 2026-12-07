@@ -78,7 +78,7 @@ _Generated from `spec.json`. REQ-101 and up are the baseline (features built bef
 | REQ-102 | Consent, privacy policy and terms | — | Must | Done | TC-101 |
 | REQ-103 | Download my data and delete my account | — | Must | Done | TC-101 |
 | REQ-104 | Profile, display name, @username and avatar | — | Must | Done | TC-101 |
-| REQ-105 | Vietnamese and English interface | — | Must | Done | TC-101 |
+| REQ-105 | Vietnamese and English interface | — | Must | Done | TC-101, TC-137 |
 | REQ-106 | Responsive layout for desktop, tablet and phone | — | Must | Done | TC-101 |
 | REQ-107 | Installable app with fast reopening | — | Must | Done | TC-101 |
 | REQ-108 | Links keep the current page | — | Must | Done | TC-101 |
@@ -864,6 +864,7 @@ Design: none: process change, no app screens
 
 - Given I open the app for the first time · When nothing is chosen · Then the interface is in Vietnamese
 - Given I tap the flag and pick English · When I reload · Then the interface stays in English
+- Given I am signed out and the interface is in English · When I open the map · Then the panel eyebrow reads "Your map" (bug #181), and in Vietnamese "Bản đồ của bạn"
 
 ## REQ-106 — Responsive layout for desktop, tablet and phone
 

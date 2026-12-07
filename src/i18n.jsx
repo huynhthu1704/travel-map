@@ -1190,7 +1190,7 @@ const DICT = {
     'common.directions': 'Chỉ đường',
     'panel.toggle': 'Mở rộng / thu gọn',
     'world.eyebrow': 'Bản đồ của {name}',
-    'world.you': 'bạn',
+    'world.eyebrowYou': 'Bản đồ của bạn',
     'world.title': 'Hôm nay mình đi đâu? ✈️',
     'world.hint': 'Chạm vào bất kỳ đâu trên bản đồ để thêm vị trí đó, hoặc chọn từ danh lam thắng cảnh bên dưới.',
     'stat.countries': 'quốc gia',

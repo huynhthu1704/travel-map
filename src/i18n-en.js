@@ -1186,7 +1186,7 @@ const EN = {
     'common.directions': 'Directions',
     'panel.toggle': 'Expand / collapse',
     'world.eyebrow': '{name}’s map',
-    'world.you': 'Your',
+    'world.eyebrowYou': 'Your map',
     'world.title': 'Where to today? ✈️',
     'world.hint': 'Tap anywhere on the map to add that spot, or pick from the famous places below.',
     'stat.countries': 'countries',

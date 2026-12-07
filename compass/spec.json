@@ -952,7 +952,8 @@
       "source": "Baseline reconstructed on 2026-11-23 from the live app, README, feature flags and git history (built before Compass was installed)",
       "ac": [
         "Given I open the app for the first time\nWhen nothing is chosen\nThen the interface is in Vietnamese",
-        "Given I tap the flag and pick English\nWhen I reload\nThen the interface stays in English"
+        "Given I tap the flag and pick English\nWhen I reload\nThen the interface stays in English",
+        "Given I am signed out and the interface is in English\nWhen I open the map\nThen the panel eyebrow reads \"Your map\" (bug #181), and in Vietnamese \"Bản đồ của bạn\""
       ]
     },
     {
@@ -3362,6 +3363,16 @@
       "type": "automated",
       "status": "Passing",
       "file": "tests/deployRollback.test.mjs"
+    },
+    {
+      "id": "TC-137",
+      "title": "Bug #181: signed out, the map panel eyebrow reads \"Your map\" in English and \"Bản đồ của bạn\" in Vietnamese, never \"Your’s map\" (UI part in e2e/map.spec.mjs, desktop and phone)",
+      "reqIds": [
+        "REQ-105"
+      ],
+      "type": "automated",
+      "status": "Passing",
+      "file": "tests/mapEyebrow.test.mjs"
     }
   ]
 }

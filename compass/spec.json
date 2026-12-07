@@ -573,6 +573,20 @@
         "REQ-068",
         "REQ-069"
       ]
+    },
+    {
+      "id": "ADR-029",
+      "date": "2026-12-07",
+      "title": "Every new UI feature is also drawn in the Bee There Claude Design canvas",
+      "status": "Accepted",
+      "context": "The REQ-024 pilot was drawn in a Claude Design canvas (https://claude.ai/artifact/RoTsTWUANQeDuWMuVSyMb5). The Product Owner finds it easy to view and comment on. The HTML design route (ADR-025) is enforced by the design check and check-spec.",
+      "decision": "The Product Owner chose in chat (2026-12-07) to use that canvas for all future features, in addition to the HTML screens: each new UI feature gets its own page in the canvas, named '<REQ ids> · <topic>', on the Bee There honey tokens with VI and EN text, and the feature's design file in compass/design/ links that page. The HTML screens, their check and the approval rule of ADR-025 stay unchanged.",
+      "consequences": "Each design is drawn twice (canvas page and HTML screens); the HTML screens stay the source the checks enforce. Existing designs are not redrawn. The canvas is a claude.ai artifact, so the Compass Design Action (route A) cannot draw in it; a Claude session adds the page.",
+      "reqIds": [
+        "REQ-072",
+        "REQ-075",
+        "REQ-076"
+      ]
     }
   ],
   "requirements": [

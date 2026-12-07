@@ -32,6 +32,7 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 | ADR-026 | 2026-11-27 | The deploy rollback pages through recent deploy runs | Accepted | REQ-034 |
 | ADR-027 | 2026-12-06 | The design Action checks the design itself; CI runs on the approval commit | Accepted | REQ-076 |
 | ADR-028 | 2026-12-07 | Admin count of Guide suggestions (REQ-068, REQ-069) is on hold | Accepted | REQ-068, REQ-069 |
+| ADR-029 | 2026-12-07 | Every new UI feature is also drawn in the Bee There Claude Design canvas | Accepted | REQ-072, REQ-075, REQ-076 |
 
 ## ADR-001 — Static site on GitHub Pages with Firebase on the free Spark plan
 
@@ -312,3 +313,13 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 **Decision.** The Product Owner chose to skip the admin count for now (chat, 2026-12-07). REQ-068 and REQ-069 stay in the spec with their approved design, tracked in issue #173 with the on-hold label.
 
 **Consequences.** No new Firestore collection or rule. Admin → Insights has no Guide count until the issue is picked up again; then the counter design in #173 is the starting point.
+
+## ADR-029 — Every new UI feature is also drawn in the Bee There Claude Design canvas
+
+**Status:** Accepted · **Date:** 2026-12-07 · **Requirements:** REQ-072, REQ-075, REQ-076
+
+**Context.** The REQ-024 pilot was drawn in a Claude Design canvas (https://claude.ai/artifact/RoTsTWUANQeDuWMuVSyMb5). The Product Owner finds it easy to view and comment on. The HTML design route (ADR-025) is enforced by the design check and check-spec.
+
+**Decision.** The Product Owner chose in chat (2026-12-07) to use that canvas for all future features, in addition to the HTML screens: each new UI feature gets its own page in the canvas, named '<REQ ids> · <topic>', on the Bee There honey tokens with VI and EN text, and the feature's design file in compass/design/ links that page. The HTML screens, their check and the approval rule of ADR-025 stay unchanged.
+
+**Consequences.** Each design is drawn twice (canvas page and HTML screens); the HTML screens stay the source the checks enforce. Existing designs are not redrawn. The canvas is a claude.ai artifact, so the Compass Design Action (route A) cannot draw in it; a Claude session adds the page.

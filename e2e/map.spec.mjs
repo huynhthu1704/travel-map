@@ -10,6 +10,11 @@ test('REQ-111: visited places are pinned and counted on the world map', async ({
   await expect(page.locator('.leaflet-marker-icon').filter({ hasText: '👣' }).first()).toBeVisible();
 });
 
+test('REQ-105: signed out in English, the map panel says "Your map" (bug #181) @phone', async ({ page }) => {
+  await openApp(page, '#/', { signedIn: false, lang: 'en' });
+  await expect(page.locator('.eyebrow').filter({ hasText: /map/i }).first()).toHaveText('Your map');
+});
+
 test('REQ-112: a country shows its famous places', async ({ page }) => {
   await openApp(page, '#/country/SG');
   await expect(body(page)).toContainText('Địa điểm nổi tiếng');

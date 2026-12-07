@@ -62,13 +62,13 @@ _Generated from `spec.json`. REQ-101 and up are the baseline (features built bef
 | REQ-061 | Figma components on the Components page, one section per feature | — | Should | Done | TC-121 |
 | REQ-062 | Turn push notifications on or off | — | Should | Approved | TC-122 |
 | REQ-063 | Every in-app notification is also sent as a push message | — | Should | In build | TC-123 |
-| REQ-064 | Add a Guide suggestion to a trip checklist in one step | F-001 | Must | Approved | TC-124 |
-| REQ-065 | Choose which trip receives the suggestion | F-001 | Should | Approved | TC-125 |
-| REQ-066 | Block duplicate Guide suggestions on one checklist | F-001 | Must | Approved | TC-126 |
-| REQ-067 | Confirmation and clear error when adding a suggestion | F-001 | Should | Approved | TC-127 |
+| REQ-064 | Add a Guide suggestion to a trip checklist in one step | F-001 | Must | In build | TC-124 |
+| REQ-065 | Choose which trip receives the suggestion | F-001 | Should | In build | TC-125 |
+| REQ-066 | Block duplicate Guide suggestions on one checklist | F-001 | Must | In build | TC-126 |
+| REQ-067 | Confirmation and clear error when adding a suggestion | F-001 | Should | In build | TC-127 |
 | REQ-068 | Admin sees how many Guide suggestions are added to checklists | F-001 | Must | Approved | TC-128 |
 | REQ-069 | Admin count by Guide without personal data | F-001 | Should | Approved | TC-129 |
-| REQ-070 | Make 'Add to checklist' visible on every Guide suggestion | F-001 | Could | Approved | TC-130 |
+| REQ-070 | Make 'Add to checklist' visible on every Guide suggestion | F-001 | Could | In build | TC-130 |
 | REQ-072 | Shared design instructions and kit, one source for the portal and Claude sessions | — | Must | Done | TC-131 |
 | REQ-073 | Automatic design check with screenshots | — | Must | Done | TC-132 |
 | REQ-074 | Designs no longer need Figma for new requirements | — | Must | Done | TC-133 |

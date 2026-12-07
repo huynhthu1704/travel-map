@@ -31,6 +31,7 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 | ADR-025 | 2026-12-03 | Designs without Figma from REQ-064 on, one generator for the portal and Claude sessions | Accepted | REQ-072, REQ-073, REQ-074, REQ-075, REQ-076, REQ-057, REQ-061 |
 | ADR-026 | 2026-11-27 | The deploy rollback pages through recent deploy runs | Accepted | REQ-034 |
 | ADR-027 | 2026-12-06 | The design Action checks the design itself; CI runs on the approval commit | Accepted | REQ-076 |
+| ADR-028 | 2026-12-07 | Admin count of Guide suggestions (REQ-068, REQ-069) is on hold | Accepted | REQ-068, REQ-069 |
 
 ## ADR-001 — Static site on GitHub Pages with Firebase on the free Spark plan
 
@@ -301,3 +302,13 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 **Decision.** The Action runs the design check, check-spec, the unit tests and the screenshots before it opens the pull request, and uploads the screenshots as a run artifact. No personal access token. The commit that sets Status: Approved starts the normal CI, and merge-pr still requires it to pass. The Product Owner chose this and approved the workflow file in chat on 2026-12-06.
 
 **Consequences.** A freshly generated design PR shows no CI checks until the approval commit is pushed; its proof is in the Action run. The ANTHROPIC_API_KEY secret is the only new credential, and only the generate step sees it.
+
+## ADR-028 — Admin count of Guide suggestions (REQ-068, REQ-069) is on hold
+
+**Status:** Accepted · **Date:** 2026-12-07 · **Requirements:** REQ-068, REQ-069
+
+**Context.** The admin count needs a new Firestore counter per Guide and a new security rule that the Product Owner must publish in the Firebase console. The rest of the Guide-to-checklist feature (REQ-064…067, REQ-070) shipped in #172 behind the guideChecklist flag.
+
+**Decision.** The Product Owner chose to skip the admin count for now (chat, 2026-12-07). REQ-068 and REQ-069 stay in the spec with their approved design, tracked in issue #173 with the on-hold label.
+
+**Consequences.** No new Firestore collection or rule. Admin → Insights has no Guide count until the issue is picked up again; then the counter design in #173 is the starting point.

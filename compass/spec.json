@@ -560,6 +560,19 @@
       "reqIds": [
         "REQ-076"
       ]
+    },
+    {
+      "id": "ADR-028",
+      "date": "2026-12-07",
+      "title": "Admin count of Guide suggestions (REQ-068, REQ-069) is on hold",
+      "status": "Accepted",
+      "context": "The admin count needs a new Firestore counter per Guide and a new security rule that the Product Owner must publish in the Firebase console. The rest of the Guide-to-checklist feature (REQ-064…067, REQ-070) shipped in #172 behind the guideChecklist flag.",
+      "decision": "The Product Owner chose to skip the admin count for now (chat, 2026-12-07). REQ-068 and REQ-069 stay in the spec with their approved design, tracked in issue #173 with the on-hold label.",
+      "consequences": "No new Firestore collection or rule. Admin → Insights has no Guide count until the issue is picked up again; then the counter design in #173 is the starting point.",
+      "reqIds": [
+        "REQ-068",
+        "REQ-069"
+      ]
     }
   ],
   "requirements": [
@@ -1987,7 +2000,7 @@
       "id": "REQ-064",
       "title": "Add a Guide suggestion to a trip checklist in one step",
       "priority": "Must",
-      "status": "Approved",
+      "status": "In build",
       "intent": "compass/intent/F-001.md",
       "design": "compass/design/2026-12-06-guide-add-to-checklist/design.md",
       "featureId": "F-001",
@@ -2003,7 +2016,7 @@
       "id": "REQ-065",
       "title": "Choose which trip receives the suggestion",
       "priority": "Should",
-      "status": "Approved",
+      "status": "In build",
       "intent": "compass/intent/F-001.md",
       "design": "compass/design/2026-12-06-guide-add-to-checklist/design.md",
       "featureId": "F-001",
@@ -2019,7 +2032,7 @@
       "id": "REQ-066",
       "title": "Block duplicate Guide suggestions on one checklist",
       "priority": "Must",
-      "status": "Approved",
+      "status": "In build",
       "intent": "compass/intent/F-001.md",
       "design": "compass/design/2026-12-06-guide-checklist-feedback/design.md",
       "featureId": "F-001",
@@ -2035,7 +2048,7 @@
       "id": "REQ-067",
       "title": "Confirmation and clear error when adding a suggestion",
       "priority": "Should",
-      "status": "Approved",
+      "status": "In build",
       "intent": "compass/intent/F-001.md",
       "design": "compass/design/2026-12-06-guide-checklist-feedback/design.md",
       "featureId": "F-001",
@@ -2083,7 +2096,7 @@
       "id": "REQ-070",
       "title": "Make 'Add to checklist' visible on every Guide suggestion",
       "priority": "Could",
-      "status": "Approved",
+      "status": "In build",
       "intent": "compass/intent/F-001.md",
       "design": "compass/design/2026-12-06-guide-checklist-feedback/design.md",
       "featureId": "F-001",

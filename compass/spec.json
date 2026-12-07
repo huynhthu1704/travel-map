@@ -2208,6 +2208,38 @@
       ],
       "source": "Requested by the Product Owner on 2026-12-03 in chat (designs without Figma, same result from the portal or a Claude session) — issue #160",
       "design": "none: process change, no app screens"
+    },
+    {
+      "id": "REQ-082",
+      "title": "Admin adds a call-to-action button to an announcement",
+      "priority": "Should",
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-07-announcement-cta.md",
+      "design": "compass/design/2026-12-07-announcement-cta/design.md",
+      "source": "Requested by the Product Owner on 2026-12-07 in chat (button with a link on site announcements); numbered REQ-082/083 because open branches already use REQ-077…REQ-081 (share recap, Vietnam provinces map)",
+      "story": "As an admin, I want to add an optional button with a label and a link to a site announcement, so that users can go straight to the page the announcement is about.",
+      "ac": [
+        "Given the flag announceCta is on and I write or edit an announcement\nWhen I fill in a button label (Vietnamese and/or English) and a link\nThen the preview shows the button and saving keeps it on the announcement",
+        "Given an announcement with a button\nWhen I clear the labels and the link and save\nThen the announcement has no button",
+        "Given I fill in a label without a link, a link without a label, or a link that is not a web page (for example javascript:)\nWhen I save\nThen an error explains what is wrong and nothing is saved",
+        "Given I paste a link without https:// such as www.agoda.com/deals\nWhen I save\nThen https:// is added and the link is kept"
+      ]
+    },
+    {
+      "id": "REQ-083",
+      "title": "Users tap the announcement button to open its page",
+      "priority": "Should",
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-07-announcement-cta.md",
+      "design": "compass/design/2026-12-07-announcement-cta/design.md",
+      "source": "Requested by the Product Owner on 2026-12-07 in chat (button with a link on site announcements); numbered REQ-082/083 because open branches already use REQ-077…REQ-081 (share recap, Vietnam provinces map)",
+      "story": "As a user, I want to tap the button on an announcement, so that I land on the page it talks about without searching for it.",
+      "ac": [
+        "Given a live announcement with a button\nWhen the banner shows\nThen the button shows its label in my language (the other language if mine is empty) and ✕ still closes the banner",
+        "Given the button links to a Bee There page (#/… or https://beetheremap.com/…)\nWhen I tap it\nThen the page opens in the same tab and the banner closes and does not show again",
+        "Given the button links to another website\nWhen I tap it\nThen it opens in a new tab and the banner closes and does not show again",
+        "Given an announcement without a button, or the flag announceCta is off\nWhen the banner shows\nThen it looks and works as before"
+      ]
     }
   ],
   "tests": [
@@ -3362,6 +3394,28 @@
       "type": "automated",
       "status": "Passing",
       "file": "tests/deployRollback.test.mjs"
+    },
+    {
+      "id": "TC-141",
+      "title": "Announcement button: link check, https:// added, label in the user language, internal vs outside link (unit)",
+      "reqIds": [
+        "REQ-082",
+        "REQ-083"
+      ],
+      "type": "automated",
+      "status": "Not run",
+      "file": "tests/announcements.test.mjs"
+    },
+    {
+      "id": "TC-142",
+      "title": "UI: admin adds a button with preview and error; banner button opens the page and closes the banner; no button with the flag off",
+      "reqIds": [
+        "REQ-082",
+        "REQ-083"
+      ],
+      "type": "automated",
+      "status": "Not run",
+      "file": "e2e/announcementCta.spec.mjs"
     }
   ]
 }

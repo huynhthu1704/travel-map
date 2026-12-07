@@ -74,6 +74,8 @@ _Generated from `spec.json`. REQ-101 and up are the baseline (features built bef
 | REQ-074 | Designs no longer need Figma for new requirements | — | Must | Done | TC-133 |
 | REQ-075 | Generate a design in a Claude session (route B) | — | Must | In build | TC-134 |
 | REQ-076 | Generate a design from the portal (route A) | — | Should | In build | TC-135 |
+| REQ-082 | Admin adds a call-to-action button to an announcement | — | Should | Approved | TC-141, TC-142 |
+| REQ-083 | Users tap the announcement button to open its page | — | Should | Approved | TC-141, TC-142 |
 | REQ-101 | Sign in with Google | — | Must | Done | TC-101 |
 | REQ-102 | Consent, privacy policy and terms | — | Must | Done | TC-101 |
 | REQ-103 | Download my data and delete my account | — | Must | Done | TC-101 |
@@ -829,6 +831,32 @@ Design: none: process change, no app screens
 - Given a design made by the portal and one made in a Claude session for the same requirement · When both are checked · Then both pass the same design check and record which route made them
 - Given the Action has opened the design pull request · When I open the requirement in the portal · Then the portal shows its screens and screenshots, and I approve the design there or in the pull request
 - Given the Anthropic API key · When the generator runs · Then the key is read from a secret, never written to the repo or to a log
+
+## REQ-082 — Admin adds a call-to-action button to an announcement
+
+As an admin, I want to add an optional button with a label and a link to a site announcement, so that users can go straight to the page the announcement is about.
+
+Intent: [compass/intent/2026-12-07-announcement-cta.md](../compass/intent/2026-12-07-announcement-cta.md)
+
+Design: [compass/design/2026-12-07-announcement-cta/design.md](../compass/design/2026-12-07-announcement-cta/design.md)
+
+- Given the flag announceCta is on and I write or edit an announcement · When I fill in a button label (Vietnamese and/or English) and a link · Then the preview shows the button and saving keeps it on the announcement
+- Given an announcement with a button · When I clear the labels and the link and save · Then the announcement has no button
+- Given I fill in a label without a link, a link without a label, or a link that is not a web page (for example javascript:) · When I save · Then an error explains what is wrong and nothing is saved
+- Given I paste a link without https:// such as www.agoda.com/deals · When I save · Then https:// is added and the link is kept
+
+## REQ-083 — Users tap the announcement button to open its page
+
+As a user, I want to tap the button on an announcement, so that I land on the page it talks about without searching for it.
+
+Intent: [compass/intent/2026-12-07-announcement-cta.md](../compass/intent/2026-12-07-announcement-cta.md)
+
+Design: [compass/design/2026-12-07-announcement-cta/design.md](../compass/design/2026-12-07-announcement-cta/design.md)
+
+- Given a live announcement with a button · When the banner shows · Then the button shows its label in my language (the other language if mine is empty) and ✕ still closes the banner
+- Given the button links to a Bee There page (#/… or https://beetheremap.com/…) · When I tap it · Then the page opens in the same tab and the banner closes and does not show again
+- Given the button links to another website · When I tap it · Then it opens in a new tab and the banner closes and does not show again
+- Given an announcement without a button, or the flag announceCta is off · When the banner shows · Then it looks and works as before
 
 ## REQ-101 — Sign in with Google
 

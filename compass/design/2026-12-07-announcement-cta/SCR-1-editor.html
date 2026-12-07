@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=360">
+  <meta name="dk-screen" content="SCR-1">
+  <meta name="dk-reqs" content="REQ-082">
+  <meta name="dk-state" content="default">
+  <title>SCR-1 · Announcement editor with a button</title>
+  <link rel="stylesheet" href="../../design-kit/kit.css">
+  <script src="../../design-kit/kit.js" defer></script>
+</head>
+<body>
+  <main class="dk-screen dk-screen--scroll">
+    <p class="dk-eyebrow" data-en="Admin · Site announcement">Admin · Thông báo đầu trang</p>
+    <h1 class="dk-h2" data-en="✍️ New announcement">✍️ Soạn thông báo mới</h1>
+    <div class="dk-field">
+      <label for="vi" data-en="🇻🇳 Text (Vietnamese)">🇻🇳 Nội dung (tiếng Việt)</label>
+      <textarea class="dk-input" id="vi" rows="2" data-same>🎉 Tính năng mới: thêm gợi ý từ cẩm nang vào checklist chuyến đi!</textarea>
+    </div>
+    <div class="dk-field">
+      <label for="en" data-en="🇬🇧 Text (English)">🇬🇧 Nội dung (tiếng Anh)</label>
+      <textarea class="dk-input" id="en" rows="2" data-same>🎉 New: add Guide tips to your trip checklist!</textarea>
+    </div>
+    <section class="dk-card dk-stack--sm">
+      <h2 class="dk-h3" data-en="Button (optional)">Nút hành động (không bắt buộc)</h2>
+      <div class="dk-field">
+        <label for="cta-vi" data-en="🇻🇳 Button text (Vietnamese)">🇻🇳 Chữ trên nút (tiếng Việt)</label>
+        <input class="dk-input" id="cta-vi" value="Xem cẩm nang" data-same>
+      </div>
+      <div class="dk-field">
+        <label for="cta-en" data-en="🇬🇧 Button text (English)">🇬🇧 Chữ trên nút (tiếng Anh)</label>
+        <input class="dk-input" id="cta-en" value="Open Guides" data-same>
+      </div>
+      <div class="dk-field">
+        <label for="cta-url" data-en="Link">Đường dẫn</label>
+        <input class="dk-input" id="cta-url" type="url" value="https://beetheremap.com/#/guides" placeholder="https://… hoặc #/guides" data-en-placeholder="https://… or #/guides" data-same>
+      </div>
+      <p class="dk-caption" data-en="Paste any web link. Bee There pages open in the same tab, other websites in a new tab. Leave all three empty for no button.">Dán bất kỳ đường dẫn web nào. Trang của Bee There mở ngay trong tab này, trang web khác mở tab mới. Để trống cả ba nếu không cần nút.</p>
+    </section>
+    <p class="dk-caption" data-en="Preview">Xem trước</p>
+    <div class="dk-alert">
+      <div class="dk-inline">
+        <p class="dk-body dk-grow" data-en="🎉 New: add Guide tips to your trip checklist!">🎉 Tính năng mới: thêm gợi ý từ cẩm nang vào checklist chuyến đi!</p>
+        <button class="dk-btn dk-btn--dark dk-btn--sm" type="button" data-en="Open Guides">Xem cẩm nang</button>
+      </div>
+    </div>
+    <div class="dk-inline">
+      <button class="dk-btn dk-btn--ghost dk-grow" type="button" data-en="Cancel">Huỷ</button>
+      <button class="dk-btn dk-btn--primary dk-grow" type="button" data-en="📢 Publish now">📢 Đăng ngay</button>
+    </div>
+  </main>
+</body>
+</html>

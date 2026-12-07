@@ -109,3 +109,5 @@ _Generated from `spec.json`. Unit tests: `npm test` (tests/). UI tests: `npm run
 | TC-134 | Repo skill generate-design follows INSTRUCTIONS.md and runs the design check before a PR (route B) | REQ-075 | automated | Not run | tests/skills.test.mjs |
 | TC-135 | Generator script reads the key from a secret, uses INSTRUCTIONS.md and the kit, and its output passes the same design check (route A) | REQ-076 | automated | Passing | tests/generateDesign.test.mjs |
 | TC-136 | Bug #110: the deploy rollback redeploys the last version whose smoke test passed, even after more than 20 skipped deploys (paging past the first 100); never the failed commit; manual runs do not roll back | REQ-034 | automated | Passing | tests/deployRollback.test.mjs |
+| TC-141 | Announcement button: link check, https:// added, label in the user language, internal vs outside link (unit) | REQ-082, REQ-083 | automated | Not run | tests/announcements.test.mjs |
+| TC-142 | UI: admin adds a button with preview and error; banner button opens the page and closes the banner; no button with the flag off | REQ-082, REQ-083 | automated | Not run | e2e/announcementCta.spec.mjs |

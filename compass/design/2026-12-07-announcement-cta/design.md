@@ -3,7 +3,7 @@
 Made by: route B (Claude session)
 Model: claude-opus-5-5
 Instructions: fc52d13
-Canvas: https://claude.ai/artifact/RoTsTWUANQeDuWMuVSyMb5#page-req-082-083 (page "REQ-082 / REQ-083 · Announcement button", VI + EN; ADR-029)
+Canvas: https://claude.ai/artifact/RoTsTWUANQeDuWMuVSyMb5#page-req-082-083 (page "REQ-082 / REQ-083 · Announcement button", drawn in English; ADR-029)
 
 Status: Draft
 Requirements: REQ-082, REQ-083
@@ -57,7 +57,7 @@ the banner is drawn with `dk-alert`. In the app it keeps today's `announce` bann
 
 ## Desktop (1280 px)
 The HTML screens above are phone only, because the design check accepts 360 px screens only (INSTRUCTIONS.md rule 6).
-The desktop layout is drawn on the canvas page, in rows 'Desktop — Vietnamese' and 'Desktop — English':
+The desktop layout is drawn on the canvas page, in the row 'Desktop 1280 px' (drawn in English; the app shows every text in Vietnamese and English):
 - **SCR-1 desktop (REQ-082):** the Admin page keeps its left tab list with Site announcement selected. The editor card
   shows the two text fields side by side. The button card has the Vietnamese text, English text and link on one row,
   then the caption, the preview and Cancel / Publish now on the right. The error state shows the message under the

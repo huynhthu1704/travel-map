@@ -587,6 +587,19 @@
         "REQ-075",
         "REQ-076"
       ]
+    },
+    {
+      "id": "ADR-030",
+      "date": "2026-12-07",
+      "title": "The design system lives in the Bee There Claude Design canvas",
+      "status": "Accepted",
+      "context": "The Product Owner asked to copy the Figma design system (Foundations, Components, Brand & Logo) and all existing feature screens into the Claude Design canvas used for new features (ADR-029). This was done on 2026-12-07.",
+      "decision": "The Product Owner chose in chat (2026-12-07) that new canvas pages are built from the canvas pages '🍯 Design system' and '🐝 Brand & Logo': same tokens, components and uploaded logo files. A new or changed component or token is updated there in the same design; src/styles/tokens.css stays the source of the values. The Figma file is kept as the earlier record and is no longer updated.",
+      "consequences": "Designs no longer need the Figma connector to reuse the design system. The canvas and tokens.css can drift if a token changes in code only, so a token change updates both. The HTML design kit (ADR-025) is unchanged.",
+      "reqIds": [
+        "REQ-072",
+        "REQ-075"
+      ]
     }
   ],
   "requirements": [

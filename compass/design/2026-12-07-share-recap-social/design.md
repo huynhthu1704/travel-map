@@ -10,7 +10,9 @@ Claude Design canvas: https://claude.ai/artifact/RoTsTWUANQeDuWMuVSyMb5#page-req
 
 ## Approach
 This changes only the end of the existing Recap studio (`src/components/RecapStudio.jsx`): the moment the recap
-image or video is ready. The layouts, photo picker, theme and format choices stay as they are. Everything new is
+image or video is ready. The studio stays as it is today: the modal "🎬 Tổng kết năm" with the generated image on top,
+then Year, Layout, Photos, Style and Format, and the result panel at the bottom. Only the result panel changes: today's
+"Lưu / chia sẻ ảnh" + "← Chỉnh tiếp" become "Chia sẻ" + "Lưu về máy" side by side, with "← Chỉnh tiếp" under them. Everything new is
 behind the flag `recapShare` (off by default); with the flag off users keep today's single "Save / share" button.
 
 - **Share and Save are two buttons (REQ-077):** "Chia sẻ" (primary) and "Lưu về máy" (secondary), plus "← Chỉnh tiếp".
@@ -37,11 +39,14 @@ Kit parts reused: `dk-back`, `dk-eyebrow`, `dk-h1`, `dk-h3`, `dk-card`, `dk-num`
 ### SCR-1 · Recap ready — Share and Save — REQ-077, REQ-079
 - Purpose: after "Tạo ảnh" / "Tạo video", the traveller chooses to share or save the recap.
 - Elements:
-  - the Recap studio modal header "🎬 Tổng kết năm" with its close button (the studio is a modal in the app);
-  - the recap preview (drawn as a summary card: 2026 · 4 countries · 11 places · 3 trips);
-  - "✅ Đây là ảnh sẽ được chia sẻ hoặc lưu.";
-  - "Chia sẻ" (primary, full width), then "Lưu về máy" and "← Chỉnh tiếp";
-  - a caption that on a phone, Share opens the list of the user's apps;
+  - the Recap studio modal header "🎬 Tổng kết năm" with its close button (unchanged);
+  - the generated recap on top (unchanged; drawn as a card with the poster's title and numbers, see Notes);
+  - Year, Layout, Photos, Style and Format, as today (unchanged);
+  - "✅ Đây là ảnh sẽ được chia sẻ hoặc lưu — xem lại phía trên." (today's text says "on the left", which is wrong
+    on a phone);
+  - "Chia sẻ" (primary) and "Lưu về máy" side by side, "← Chỉnh tiếp" under them;
+  - today's hint under the buttons, reworded for Share; it is now shown only on phones (today it shows everywhere,
+    although it only describes phones);
   - saved: after "Lưu về máy" a toast confirms the file is on the device (REQ-077);
   - webm: a video made in WebM shows a notice above the buttons (REQ-079).
 - States: default · saved · webm
@@ -87,7 +92,15 @@ Kit parts reused: `dk-back`, `dk-eyebrow`, `dk-h1`, `dk-h3`, `dk-card`, `dk-num`
   of scope in the intent).
 - **Trip recaps:** the studio also makes a trip recap ("🧳 Tổng hợp chuyến đi"); its result panel is the same, so Share,
   Save and the sheets work the same way. Only the year recap is drawn.
-- **Recap preview:** the real result shows the generated image or video; the kit has no image block, so the design
-  shows a summary card in its place.
-- **Signal to watch:** count "shared" (share sheet completed or an app chosen) versus "saved" with the existing
-  analytics events, without any personal data.
+- **Matches today's studio:** checked against the real studio on a phone (Pixel 7) on 2026-12-07. The kit has no
+  image block or icon tiles, so the generated recap is drawn as a card with the poster's own title and numbers, and the
+  five layout tiles (🗺️ Bản đồ, 🖼️ Lưới ảnh, …) and the photo thumbnails are drawn as chips and a caption. In code
+  these stay exactly as they are; the Claude Design canvas page shows them closer to the real look.
+- **Where Save puts the file on a phone:** Android saves to Downloads; on an iPhone a download goes to Files →
+  Downloads, not Photos, while Facebook and Instagram pick from Photos. That is why Share (which offers "Save image"
+  / "Save video" to Photos in the iPhone share sheet) is the main button on phones.
+- **Signal to watch:** the intent names "shared vs saved" as a signal without a target. The app has no analytics
+  events today and no requirement adds them, so the code PRs add no tracking; counting it would be a separate
+  requirement (it may need a `firestore.rules` change).
+- **Tablets:** an iPad's browser reports itself as a Mac, so by the phone-vs-computer rule it gets the "Chia sẻ lên…"
+  sheet (with Other apps… for the iPad's own share sheet). Open question for the Product Owner.

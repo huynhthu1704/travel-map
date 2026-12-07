@@ -55,6 +55,16 @@ the banner is drawn with `dk-alert`. In the app it keeps today's `announce` bann
 - States: default
 - Screen: SCR-2-banner.html
 
+## Desktop (1280 px)
+The HTML screens above are phone only, because the design check accepts 360 px screens only (INSTRUCTIONS.md rule 6).
+The desktop layout is drawn on the canvas page, in rows 'Desktop — Vietnamese' and 'Desktop — English':
+- **SCR-1 desktop (REQ-082):** the Admin page keeps its left tab list with Site announcement selected. The editor card
+  shows the two text fields side by side. The button card has the Vietnamese text, English text and link on one row,
+  then the caption, the preview and Cancel / Publish now on the right. The error state shows the message under the
+  link field.
+- **SCR-2 desktop (REQ-083):** the banner floats centred over the map (at most 640 px wide, as today), with the text,
+  then the button and ✕ on the same line.
+
 ## Notes
 - Without the `https://` part, a pasted link such as `www.agoda.com/…` gets `https://` added when saved, so it still
   works. Christine can say if she prefers an error instead.

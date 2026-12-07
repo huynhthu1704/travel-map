@@ -58,10 +58,13 @@ Kit parts reused: `dk-back`, `dk-eyebrow`, `dk-h1`, `dk-h3`, `dk-card`, `dk-num`
 - Screen: SCR-2-share-to.html
 
 ### SCR-3 · Next steps for the chosen app — REQ-078
-- Purpose: the file is saved; the traveller is told exactly how to post it.
+- Purpose: the file is saved; the traveller is told exactly how to post it, on a computer or on a phone that cannot
+  share files (REQ-078, first criterion).
 - Elements:
-  - a green message "Đã lưu vào thư mục Tải về.";
-  - title "Đăng lên Facebook" / "Đăng lên Instagram" and three numbered steps;
+  - a green message "Đã lưu về máy (thường ở thư mục Tải về).";
+  - title "Đăng lên Facebook" / "Đăng lên Instagram" and three numbered steps, worded to be right on a computer and
+    on a phone that cannot share files (the same text for both: "open the app, or the button below"; no "tap" or
+    "click");
   - "Mở Facebook ↗" opens facebook.com, "Mở Instagram ↗" opens instagram.com, each in a new tab;
   - Done closes the sheet.
 - States: facebook · instagram
@@ -73,14 +76,17 @@ Kit parts reused: `dk-back`, `dk-eyebrow`, `dk-h1`, `dk-h3`, `dk-card`, `dk-num`
   show a Bee There link card without the recap. The design therefore opens facebook.com, where the user adds the saved
   file. REQ-078 and issue #178 were updated to match.
 - **Instagram on a computer:** instagram.com lets people post photos and videos (videos become Reels) from a
-  computer; Stories only from the app. Steps 2 and 3 say so.
+  computer; Stories only from the phone app. Step 3 says so, and the SCR-2 option reads "Feed or Reels".
 - **Caption:** the share sheet passes "<recap title> #beethere" as text, but Facebook and Instagram ignore text sent
   with a file, so the hashtag reaches only apps such as Zalo, Messenger or Mail. Today's code uses `#travelmap`; the
-  new text uses `#beethere`, the product name.
+  new text uses `#beethere`, the product name, only when the flag `recapShare` is on; with the flag off the old
+  button and `#travelmap` stay as they are.
 - **Phone vs computer:** decided from the device (touch screen and mobile browser), not from whether the browser can
   share files — see Approach. Revised after the independent design review; needs the Product Owner's OK.
 - **Posting for the user is not possible** without Facebook / Instagram business APIs, app review and a server (out
   of scope in the intent).
+- **Trip recaps:** the studio also makes a trip recap ("🧳 Tổng hợp chuyến đi"); its result panel is the same, so Share,
+  Save and the sheets work the same way. Only the year recap is drawn.
 - **Recap preview:** the real result shows the generated image or video; the kit has no image block, so the design
   shows a summary card in its place.
 - **Signal to watch:** count "shared" (share sheet completed or an app chosen) versus "saved" with the existing

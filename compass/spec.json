@@ -560,6 +560,19 @@
       "reqIds": [
         "REQ-076"
       ]
+    },
+    {
+      "id": "ADR-028",
+      "date": "2026-12-07",
+      "title": "Admin count of Guide suggestions (REQ-068, REQ-069) is on hold",
+      "status": "Accepted",
+      "context": "The admin count needs a new Firestore counter per Guide and a new security rule that the Product Owner must publish in the Firebase console. The rest of the Guide-to-checklist feature (REQ-064…067, REQ-070) shipped in #172 behind the guideChecklist flag.",
+      "decision": "The Product Owner chose to skip the admin count for now (chat, 2026-12-07). REQ-068 and REQ-069 stay in the spec with their approved design, tracked in issue #173 with the on-hold label.",
+      "consequences": "No new Firestore collection or rule. Admin → Insights has no Guide count until the issue is picked up again; then the counter design in #173 is the starting point.",
+      "reqIds": [
+        "REQ-068",
+        "REQ-069"
+      ]
     }
   ],
   "requirements": [

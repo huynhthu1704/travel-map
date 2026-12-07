@@ -331,6 +331,6 @@ _Generated from `spec.json` → `decisions`. Add an ADR in the same PR whenever 
 
 **Context.** The Product Owner asked to copy the Figma design system (Foundations, Components, Brand & Logo) and all existing feature screens into the Claude Design canvas used for new features (ADR-029). This was done on 2026-12-07.
 
-**Decision.** The Product Owner chose in chat (2026-12-07) that new canvas pages are built from the canvas pages '🍯 Design system' and '🐝 Brand & Logo': same tokens, components and uploaded logo files. A new or changed component or token is updated there in the same design; src/styles/tokens.css stays the source of the values. The Figma file is kept as the earlier record and is no longer updated.
+**Decision.** The Product Owner chose in chat (2026-12-07) that new canvas pages are built from the canvas pages '🍯 Design system' and '🐝 Brand & Logo': same tokens, components and uploaded logo files. A new or changed component or token is updated there in the same design; src/styles/tokens.css stays the source of the values. The Figma file is kept as the earlier record and gets no new feature designs; requirements before REQ-064 keep their approved Figma designs, and a change to one of those still follows REQ-057/REQ-061.
 
 **Consequences.** Designs no longer need the Figma connector to reuse the design system. The canvas and tokens.css can drift if a token changes in code only, so a token change updates both. The HTML design kit (ADR-025) is unchanged.

@@ -2208,6 +2208,54 @@
       ],
       "source": "Requested by the Product Owner on 2026-12-03 in chat (designs without Figma, same result from the portal or a Claude session) — issue #160",
       "design": "none: process change, no app screens"
+    },
+    {
+      "id": "REQ-077",
+      "title": "Share a recap image or video to social apps from the phone's share sheet",
+      "priority": "Should",
+      "story": "As a traveller who made a year or trip recap, I want a Share button that opens my phone's share sheet with the file attached, so that I can post it to Facebook, Instagram or another app in a couple of taps.",
+      "ac": [
+        "Given I have made a recap image or video\nWhen the result is shown\nThen I see a Share button and a separate Save to device button",
+        "Given I am on a phone or tablet whose browser can share files\nWhen I tap Share\nThen the device share sheet opens with the recap file and a short caption with #beethere, so I can choose Facebook, Instagram, TikTok, Zalo, Messenger or any installed app",
+        "Given I close the share sheet without choosing an app\nWhen it closes\nThen nothing is saved or posted and no error is shown",
+        "Given I tap Save to device\nWhen the file is ready\nThen it is downloaded (or saved through the share sheet on phones that cannot download) and a confirmation is shown",
+        "Given the feature flag recapShare is off for me\nWhen I make a recap\nThen I see today's single Save / share button"
+      ],
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-07-share-recap-social.md",
+      "design": "compass/design/2026-12-07-share-recap-social/design.md",
+      "source": "Requested by the Product Owner on 2026-12-07 in chat (share the year recap to Facebook / Instagram); intent approved 2026-12-07 — issue #177"
+    },
+    {
+      "id": "REQ-078",
+      "title": "Share a recap to Facebook or Instagram from a computer",
+      "priority": "Should",
+      "story": "As a traveller on a computer, where the system share dialog usually lists neither Facebook nor Instagram, I want to choose Facebook or Instagram and be told exactly what to do next, so that I can still post my recap.",
+      "ac": [
+        "Given I am on a computer, or on a phone whose browser cannot share files\nWhen I tap Share\nThen a sheet offers Facebook, Instagram, Other apps… (only where the browser can share files) and Save to device",
+        "Given I choose Facebook\nWhen the recap file has been saved\nThen I see short steps to add it to a new Facebook post and an Open Facebook button that opens facebook.com in a new tab",
+        "Given I choose Instagram\nWhen the recap file has been saved\nThen I see short steps to post it on Instagram (Feed or Reels from the computer; a Story from the phone app) and an Open Instagram button that opens instagram.com in a new tab",
+        "Given I choose Other apps…\nWhen I tap it\nThen the device's own share dialog opens with the recap file",
+        "Given any of these steps\nWhen I read them in Vietnamese or English\nThen all text is translated"
+      ],
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-07-share-recap-social.md",
+      "design": "compass/design/2026-12-07-share-recap-social/design.md",
+      "source": "Requested by the Product Owner on 2026-12-07 in chat (share the year recap to Facebook / Instagram); intent approved 2026-12-07 — issue #178"
+    },
+    {
+      "id": "REQ-079",
+      "title": "Recap videos in a format social apps accept",
+      "priority": "Should",
+      "story": "As a traveller sharing a recap video, I want it saved in a format Facebook and Instagram accept, so that the upload does not fail after I have shared it.",
+      "ac": [
+        "Given my browser can record MP4\nWhen I make a recap video\nThen the video is saved as MP4",
+        "Given my browser can only record WebM\nWhen the video is ready\nThen a notice says Instagram may not accept this format and suggests the image or another browser (Chrome or Safari), and Share and Save still work"
+      ],
+      "status": "Approved",
+      "intent": "compass/intent/2026-12-07-share-recap-social.md",
+      "design": "compass/design/2026-12-07-share-recap-social/design.md",
+      "source": "Requested by the Product Owner on 2026-12-07 in chat (share the year recap to Facebook / Instagram); intent approved 2026-12-07 — issue #179"
     }
   ],
   "tests": [
@@ -3362,6 +3410,36 @@
       "type": "automated",
       "status": "Passing",
       "file": "tests/deployRollback.test.mjs"
+    },
+    {
+      "id": "TC-137",
+      "title": "Recap Share and Save buttons, share sheet with the file, cancel is silent, flag off keeps today's button",
+      "reqIds": [
+        "REQ-077"
+      ],
+      "type": "automated",
+      "status": "Not run",
+      "file": "e2e/recapShare.spec.mjs"
+    },
+    {
+      "id": "TC-138",
+      "title": "Recap share on a computer: Facebook / Instagram sheet, file saved, VI/EN steps and the right links",
+      "reqIds": [
+        "REQ-078"
+      ],
+      "type": "automated",
+      "status": "Not run",
+      "file": "tests/recapShare.test.mjs, e2e/recapShare.spec.mjs"
+    },
+    {
+      "id": "TC-139",
+      "title": "Recap video: MP4 preferred, WebM notice shown and sharing still works",
+      "reqIds": [
+        "REQ-079"
+      ],
+      "type": "automated",
+      "status": "Not run",
+      "file": "tests/recapShare.test.mjs"
     }
   ]
 }

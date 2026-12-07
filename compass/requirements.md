@@ -74,6 +74,9 @@ _Generated from `spec.json`. REQ-101 and up are the baseline (features built bef
 | REQ-074 | Designs no longer need Figma for new requirements | — | Must | Done | TC-133 |
 | REQ-075 | Generate a design in a Claude session (route B) | — | Must | In build | TC-134 |
 | REQ-076 | Generate a design from the portal (route A) | — | Should | In build | TC-135 |
+| REQ-077 | Share a recap image or video to social apps from the phone's share sheet | — | Should | Approved | TC-137 |
+| REQ-078 | Share a recap to Facebook or Instagram from a computer | — | Should | Approved | TC-138 |
+| REQ-079 | Recap videos in a format social apps accept | — | Should | Approved | TC-139 |
 | REQ-101 | Sign in with Google | — | Must | Done | TC-101 |
 | REQ-102 | Consent, privacy policy and terms | — | Must | Done | TC-101 |
 | REQ-103 | Download my data and delete my account | — | Must | Done | TC-101 |
@@ -829,6 +832,45 @@ Design: none: process change, no app screens
 - Given a design made by the portal and one made in a Claude session for the same requirement · When both are checked · Then both pass the same design check and record which route made them
 - Given the Action has opened the design pull request · When I open the requirement in the portal · Then the portal shows its screens and screenshots, and I approve the design there or in the pull request
 - Given the Anthropic API key · When the generator runs · Then the key is read from a secret, never written to the repo or to a log
+
+## REQ-077 — Share a recap image or video to social apps from the phone's share sheet
+
+As a traveller who made a year or trip recap, I want a Share button that opens my phone's share sheet with the file attached, so that I can post it to Facebook, Instagram or another app in a couple of taps.
+
+Intent: [compass/intent/2026-12-07-share-recap-social.md](../compass/intent/2026-12-07-share-recap-social.md)
+
+Design: [compass/design/2026-12-07-share-recap-social/design.md](../compass/design/2026-12-07-share-recap-social/design.md)
+
+- Given I have made a recap image or video · When the result is shown · Then I see a Share button and a separate Save to device button
+- Given I am on a phone or tablet whose browser can share files · When I tap Share · Then the device share sheet opens with the recap file and a short caption with #beethere, so I can choose Facebook, Instagram, TikTok, Zalo, Messenger or any installed app
+- Given I close the share sheet without choosing an app · When it closes · Then nothing is saved or posted and no error is shown
+- Given I tap Save to device · When the file is ready · Then it is downloaded (or saved through the share sheet on phones that cannot download) and a confirmation is shown
+- Given the feature flag recapShare is off for me · When I make a recap · Then I see today's single Save / share button
+
+## REQ-078 — Share a recap to Facebook or Instagram from a computer
+
+As a traveller on a computer, where the system share dialog usually lists neither Facebook nor Instagram, I want to choose Facebook or Instagram and be told exactly what to do next, so that I can still post my recap.
+
+Intent: [compass/intent/2026-12-07-share-recap-social.md](../compass/intent/2026-12-07-share-recap-social.md)
+
+Design: [compass/design/2026-12-07-share-recap-social/design.md](../compass/design/2026-12-07-share-recap-social/design.md)
+
+- Given I am on a computer, or on a phone whose browser cannot share files · When I tap Share · Then a sheet offers Facebook, Instagram, Other apps… (only where the browser can share files) and Save to device
+- Given I choose Facebook · When the recap file has been saved · Then I see short steps to add it to a new Facebook post and an Open Facebook button that opens facebook.com in a new tab
+- Given I choose Instagram · When the recap file has been saved · Then I see short steps to post it on Instagram (Feed or Reels from the computer; a Story from the phone app) and an Open Instagram button that opens instagram.com in a new tab
+- Given I choose Other apps… · When I tap it · Then the device's own share dialog opens with the recap file
+- Given any of these steps · When I read them in Vietnamese or English · Then all text is translated
+
+## REQ-079 — Recap videos in a format social apps accept
+
+As a traveller sharing a recap video, I want it saved in a format Facebook and Instagram accept, so that the upload does not fail after I have shared it.
+
+Intent: [compass/intent/2026-12-07-share-recap-social.md](../compass/intent/2026-12-07-share-recap-social.md)
+
+Design: [compass/design/2026-12-07-share-recap-social/design.md](../compass/design/2026-12-07-share-recap-social/design.md)
+
+- Given my browser can record MP4 · When I make a recap video · Then the video is saved as MP4
+- Given my browser can only record WebM · When the video is ready · Then a notice says Instagram may not accept this format and suggests the image or another browser (Chrome or Safari), and Share and Save still work
 
 ## REQ-101 — Sign in with Google
 

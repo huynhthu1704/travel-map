@@ -12,9 +12,11 @@ straight from Bee There; on a computer they get the file plus a clear next step 
 - After making a recap image or video, the user sees a **Share** choice next to **Save to device**.
 - On a phone that supports it, Share opens the phone's share sheet with the file attached, so Facebook, Instagram
   (Feed / Story / Reels), TikTok, Zalo, Messenger etc. appear if installed.
-- Where the device cannot share files (most computers), Share offers Facebook and Instagram buttons: the file is
-  saved and the user gets a short VI/EN instruction for that app (Facebook also opens its share page with a link to
-  Bee There).
+- On a computer (where the system share dialog usually lists neither Facebook nor Instagram), or a phone that cannot
+  share files, Share offers Facebook, Instagram, Other apps… (where the browser can share files) and Save: choosing
+  Facebook or Instagram saves the file and gives a short VI/EN instruction plus a button that opens that site.
+  (Revised 2026-12-07 after the design review: Facebook's share page only takes a link, so facebook.com is opened;
+  computers are recognised as computers, not by "can share files" — pending Christine's OK.)
 - Videos are made in a format Instagram and Facebook accept where the browser can (MP4); if the browser can only
   make WebM, the user is told before sharing.
 - All new text is in Vietnamese and English; the change sits behind a feature flag (off by default).

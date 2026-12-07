@@ -15,12 +15,16 @@ behind the flag `recapShare` (off by default); with the flag off users keep toda
 
 - **Share and Save are two buttons (REQ-077):** "Chia sẻ" (primary) and "Lưu về máy" (secondary), plus "← Chỉnh tiếp".
   Today one button does both, so users do not know whether the file was shared or only downloaded.
-- **Phones (REQ-077):** Share hands the file to the phone's own share sheet (Web Share API) with the caption
-  "<recap title> #beethere". Facebook, Instagram (Feed / Story / Reels), TikTok, Zalo, Messenger… appear there if
-  installed. The share sheet belongs to the phone, so it is not drawn. Closing it does nothing and shows no error.
-- **Computers (REQ-078):** where the browser cannot send files to apps, Share opens a "Chia sẻ lên…" sheet with
-  Facebook, Instagram and Save to device. Choosing Facebook or Instagram saves the file, confirms it, and shows three
-  short steps plus a button that opens the site in a new tab.
+- **Phones (REQ-077):** on a phone or tablet whose browser can share files, Share hands the file to the phone's own
+  share sheet (Web Share API) with the caption "<recap title> #beethere". Facebook, Instagram (Feed / Story / Reels),
+  TikTok, Zalo, Messenger… appear there if installed. The share sheet belongs to the phone, so it is not drawn.
+  Closing it does nothing and shows no error.
+- **Computers (REQ-078):** the choice is made by *phone vs computer*, not by "can the browser share files": Chrome,
+  Edge and Safari on Windows / macOS can share files, but their system share dialog usually lists neither Facebook nor
+  Instagram. So on a computer (and on a phone that cannot share files) Share always opens a "Chia sẻ lên…" sheet with
+  Facebook, Instagram, Other apps… (only where the browser can share files; it opens the system share dialog) and
+  Save to device. Choosing Facebook or Instagram saves the file, confirms it, and shows three short steps plus a
+  button that opens the site in a new tab.
 - **Video format (REQ-079):** the studio already prefers MP4 where the browser can record it. When it can only record
   WebM (e.g. Firefox), a notice under the result says Instagram may not accept it and suggests the image or Chrome /
   Safari. Share and Save still work.
@@ -33,19 +37,22 @@ Kit parts reused: `dk-back`, `dk-eyebrow`, `dk-h1`, `dk-h3`, `dk-card`, `dk-num`
 ### SCR-1 · Recap ready — Share and Save — REQ-077, REQ-079
 - Purpose: after "Tạo ảnh" / "Tạo video", the traveller chooses to share or save the recap.
 - Elements:
+  - the Recap studio modal header "🎬 Tổng kết năm" with its close button (the studio is a modal in the app);
   - the recap preview (drawn as a summary card: 2026 · 4 countries · 11 places · 3 trips);
   - "✅ Đây là ảnh sẽ được chia sẻ hoặc lưu.";
   - "Chia sẻ" (primary, full width), then "Lưu về máy" and "← Chỉnh tiếp";
   - a caption that on a phone, Share opens the list of the user's apps;
+  - saved: after "Lưu về máy" a toast confirms the file is on the device (REQ-077);
   - webm: a video made in WebM shows a notice above the buttons (REQ-079).
-- States: default · webm
-- Screen: SCR-1-result.html, SCR-1-result-webm.html
+- States: default · saved · webm
+- Screen: SCR-1-result.html, SCR-1-result-saved.html, SCR-1-result-webm.html
 
 ### SCR-2 · Share to… on a computer — REQ-078
 - Purpose: the browser cannot hand the file to other apps, so the traveller picks where to post.
 - Elements:
   - sheet "Chia sẻ lên…" with a one-line reason;
-  - options Facebook (Post or Story), Instagram (Feed, Story or Reels), Save to device;
+  - options Facebook (new post), Instagram (Feed, Story or Reels), Other apps… (only where the browser can share
+    files) and Save to device;
   - Cancel.
 - States: default
 - Screen: SCR-2-share-to.html
@@ -65,8 +72,13 @@ Kit parts reused: `dk-back`, `dk-eyebrow`, `dk-h1`, `dk-h3`, `dk-card`, `dk-num`
   page with a link to Bee There". Facebook's share page only accepts a link, not a photo or video, so the post would
   show a Bee There link card without the recap. The design therefore opens facebook.com, where the user adds the saved
   file. REQ-078 and issue #178 were updated to match.
-- **Instagram on a computer:** instagram.com lets people post to the Feed from a computer, but Stories and Reels
-  only from the app; step 3 says so.
+- **Instagram on a computer:** instagram.com lets people post photos and videos (videos become Reels) from a
+  computer; Stories only from the app. Steps 2 and 3 say so.
+- **Caption:** the share sheet passes "<recap title> #beethere" as text, but Facebook and Instagram ignore text sent
+  with a file, so the hashtag reaches only apps such as Zalo, Messenger or Mail. Today's code uses `#travelmap`; the
+  new text uses `#beethere`, the product name.
+- **Phone vs computer:** decided from the device (touch screen and mobile browser), not from whether the browser can
+  share files — see Approach. Revised after the independent design review; needs the Product Owner's OK.
 - **Posting for the user is not possible** without Facebook / Instagram business APIs, app review and a server (out
   of scope in the intent).
 - **Recap preview:** the real result shows the generated image or video; the kit has no image block, so the design

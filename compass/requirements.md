@@ -842,22 +842,23 @@ Intent: [compass/intent/2026-12-07-share-recap-social.md](../compass/intent/2026
 Design: [compass/design/2026-12-07-share-recap-social/design.md](../compass/design/2026-12-07-share-recap-social/design.md)
 
 - Given I have made a recap image or video · When the result is shown · Then I see a Share button and a separate Save to device button
-- Given my device can share files (most phones) · When I tap Share · Then the device share sheet opens with the recap file and a short caption with #beethere, so I can choose Facebook, Instagram, TikTok, Zalo, Messenger or any installed app
+- Given I am on a phone or tablet whose browser can share files · When I tap Share · Then the device share sheet opens with the recap file and a short caption with #beethere, so I can choose Facebook, Instagram, TikTok, Zalo, Messenger or any installed app
 - Given I close the share sheet without choosing an app · When it closes · Then nothing is saved or posted and no error is shown
 - Given I tap Save to device · When the file is ready · Then it is downloaded (or saved through the share sheet on phones that cannot download) and a confirmation is shown
 - Given the feature flag recapShare is off for me · When I make a recap · Then I see today's single Save / share button
 
 ## REQ-078 — Share a recap to Facebook or Instagram from a computer
 
-As a traveller on a computer, where the browser cannot hand a file to other apps, I want to choose Facebook or Instagram and be told exactly what to do next, so that I can still post my recap.
+As a traveller on a computer, where the system share dialog usually lists neither Facebook nor Instagram, I want to choose Facebook or Instagram and be told exactly what to do next, so that I can still post my recap.
 
 Intent: [compass/intent/2026-12-07-share-recap-social.md](../compass/intent/2026-12-07-share-recap-social.md)
 
 Design: [compass/design/2026-12-07-share-recap-social/design.md](../compass/design/2026-12-07-share-recap-social/design.md)
 
-- Given my device cannot share files · When I tap Share · Then a sheet offers Facebook, Instagram and Save to device
-- Given I choose Facebook · When the recap file has been saved · Then I see short steps to post it on Facebook (create a post, add the saved file) and an Open Facebook button that opens facebook.com in a new tab
-- Given I choose Instagram · When the recap file has been saved · Then I see short steps to post it on Instagram (Feed, Story or Reels) and an Open Instagram button that opens instagram.com in a new tab
+- Given I am on a computer, or on a phone whose browser cannot share files · When I tap Share · Then a sheet offers Facebook, Instagram, Other apps… (only where the browser can share files) and Save to device
+- Given I choose Facebook · When the recap file has been saved · Then I see short steps to add it to a new Facebook post and an Open Facebook button that opens facebook.com in a new tab
+- Given I choose Instagram · When the recap file has been saved · Then I see short steps to post it on Instagram (Feed or Reels from the computer; a Story from the phone app) and an Open Instagram button that opens instagram.com in a new tab
+- Given I choose Other apps… · When I tap it · Then the device's own share dialog opens with the recap file
 - Given any of these steps · When I read them in Vietnamese or English · Then all text is translated
 
 ## REQ-079 — Recap videos in a format social apps accept
